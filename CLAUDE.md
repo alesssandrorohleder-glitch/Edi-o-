@@ -456,3 +456,10 @@ e escolher a que não deforma o produto; usar só o trecho limpo do clipe.
 - Fundo escuro quente + vermelho #D3202A + cheddar #FFC533; Anton + Poppins; transição faixa diagonal vermelha/amarela. Sem marca de refrigerante (lata genérica).
 - Roteiro 120bpm: "BATEU A FOME?" (Plus Ultra cai e quica) → 6 lanches na batida com nome gigante atrás → combo (lanche + batata fina + refri lata) → "TEM PRA TODA HORA" (café, almoço, porções, açaí & shakes) → wordmark provisório + "PEÇA AGORA" + espaço vazio p/ figurinha de link.
 - Logo oficial ainda não recebido: wordmark "BURGUER [PLUS]" é provisório — trocar pelo arquivo deles.
+
+### 50 — Thi.s Burguer (@thi.s_burguer, 25,9 mil seg., Taboão da Serra) — Reels 24s "NEON NOIR" — `50-cliente-this-burguer`
+- Ale: v1 (foto + texto, igual aos anteriores) "básico e sem graça" → pediu alta qualidade. Site = Cardápio Web: dados via `integracao.cardapioweb.com/api/menu/company/categories` (capturado com Playwright), fotos em storage.googleapis.com.
+- **Recortes com rembg `birefnet-general`** (muito melhor que isnet; rodar 1 imagem por processo — estoura memória) → `midia/cutb_*.png`.
+- Linguagem: lanche recortado NA FRENTE + nome gigante atrás (letreiro de contorno neon correndo), fundo = a própria foto desfocada/escurecida (cache), tubos de neon se desenhando (`neon()` com setLineDash por letra + piscar `flick`), brasas aditivas, fumaça em sprite, grão, chamadas com linha (`callout`), medalhas girando em 3D, **motion blur por supersampling temporal** nas janelas `MB`.
+- Roteiro 120bpm: "3º" neon + Bonefire Cherry sobe na frente ("Eleito o 3º melhor burguer do Brasil", Burger Fest) → mergulho em macro (costela defumada / gorgonzola / barbecue de cereja / 130g) → anel neon + logo + Taboão → 5 lanches (Baconator, Chubby Pork, Bonnie, Fake BM, Fugazzeta) → entradas → prêmios (Top 10 SP, Top 20 BR, 3º Burger Fest) → PEÇA AGORA + thisburguer.com.br + @.
+- Trilha phonk (base do 24) + zumbido de neon/impacto/chiado (`audio/trilha.py`).
