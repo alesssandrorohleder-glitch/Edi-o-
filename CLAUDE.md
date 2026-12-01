@@ -470,3 +470,10 @@ e escolher a que não deforma o produto; usar só o trecho limpo do clipe.
   dobra espacial (`warp`), texto de adesivo Bowlby One amarelo com contorno preto + sombra dura (`stk`/`stkL`), fundo amarelo meio-tom + raios de HQ, quadros de HQ com linhas de velocidade; motion blur por supersampling (`MB`).
 - Roteiro: "Essa pizza não é deste planeta." (feixe puxando queijo) → MUITO RECHEIO → logo cai + #JETÉJET + Desde 1992 → as mais famosas (Jet Uva "a lendária", Jet Love, Pepperoni, Frango Catupiry) → fatia que estica (Portuguesa, Pistache, Prestígio) → 14 lojas (nomes em órbita, Campo Limpo Av. Carlos Lacerda 471) → mascote desce no feixe + PEÇA AGORA + jetpizzas.com.br + @jetpizzas.
 - Trilha house do 49 + SFX de OVNI/warp/impactos (`audio/trilha.py`).
+
+### 52 — La Celeste Pizza (@lacelestepizzas, Jd. Jamaica/Taboão) — KIT DE 3 STORIES ÚTEIS de 10s — `52-cliente-la-celeste`
+- Ale pediu story "não só bonito, mas útil" pro dia a dia → 3 stories no mesmo HTML (`?s=1|2|3`; render `Q='?s=1' node render.js out/v1`; áudio `python audio/trilha.py 1` → `trilha_s1.mp3`/`so_efeitos_s1.mp3`).
+  1 "Hoje tem pizza?" (abre 18h30 ter–sáb até 23h, dá pra agendar; como pedir em 3 passos: link → até 3 sabores (56) → Pix/cartão/VR/dinheiro) · 2 Combos 2 pizzas + refri 1,5L (I–V, R$105,90–115,90) ·
+  3 Vantagens do link (10% OFF pizzas acima de R$90, fidelidade 10 pedidos = refri grátis, +R$15 broto de chocolate, especialidades uruguaias Artigas/Montevideo/Paysandu/Punta del Este). Todos terminam com "PEÇA PELO LINK" + seta + espaço livre p/ figurinha de link.
+- Dados do Zesto (pedido.zesto.menu = Didi/99): `menu-api.zesto.menu/bitoque/v1/api/shop/index` e `item/detail` capturados com Playwright (`midia/shop.json`, `midia/sabores.json`); fotos em s3-uspu-cdn.didiglobal.com. Rua Padre Correia de Almeida, 17.
+- Identidade: celeste do Uruguai #75AADB + listras da bandeira + sol amarelo, Fredoka + Poppins; transição = listras da bandeira atravessando. Logo (chef no mapa do Uruguai) tirado da imagem do combo, sem alteração. Promoções/preços vêm da plataforma — conferir antes.
