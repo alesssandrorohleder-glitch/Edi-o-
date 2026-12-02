@@ -1,0 +1,102 @@
+<!doctype html><meta charset="utf-8"><title>La Celeste Stories</title>
+<style>@font-face{font-family:Pop;font-weight:400;src:url(fonts/Poppins-Regular.ttf)}@font-face{font-family:Pop;font-weight:500;src:url(fonts/Poppins-Medium.ttf)}@font-face{font-family:Pop;font-weight:700;src:url(fonts/Poppins-Bold.ttf)}@font-face{font-family:Fred;src:url(fonts/Fredoka-700.woff2)}
+html,body{margin:0;background:#000}canvas{height:100vh;display:block;margin:auto}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+/* 52 — La Celeste Pizza (Jd. Jamaica / Taboão, Zesto) — KIT DE 3 STORIES ÚTEIS de 10s (?s=1|2|3), dados do cardápio online.
+   1 "Hoje tem pizza?" (horário, como pedir em 3 passos, pagamento) · 2 Combos com preço · 3 Vantagens de pedir pelo link (10% OFF, fidelidade, broto de chocolate, especialidades uruguaias).
+   Identidade: celeste do Uruguai + listras da bandeira + sol amarelo, Fredoka (como o letreiro do logo) + Poppins. Logo sem alteração. Todo story termina com espaço livre p/ figurinha de link. */
+const W=1080,H=1920,c=document.getElementById('c'),X=c.getContext('2d');
+for(const f of['400 60px Pop','500 60px Pop','700 60px Pop','60px Fred'])await document.fonts.load(f);
+const ST=+(new URLSearchParams(location.search).get('s')||1);
+const TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,k)=>a+(b-a)*k;
+const eo=k=>1-(1-cl(k))**3,eio=k=>{k=cl(k);return k<.5?4*k*k*k:1-(-2*k+2)**3/2;},eob=k=>{k=cl(k);const s=1.7;return 1+(s+1)*(k-1)**3+s*(k-1)**2;};
+const CEL='#75AADB',BLU='#1F5FA8',NAV='#0F2D57',SUN='#FCD116',WH='#FFFFFF',FI='#FF7A1A';
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=s;});const I={};
+for(const n of['foto_meio','foto_frango','foto_bacon','logo'])I[n]=await L(`midia/${n}.jpg`);
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+// ---------- kit ----------
+function bg(g,t){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8CC2EE');gr.addColorStop(.55,CEL);gr.addColorStop(1,'#3C7FC4');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // sol de maio (raios girando) no canto
+  g.save();g.translate(W-60,250);g.rotate(t*.25);g.fillStyle='rgba(252,209,22,.22)';for(let i=0;i<16;i++){g.rotate(TAU/16);g.beginPath();g.moveTo(0,0);g.lineTo(-40,-560);g.lineTo(40,-560);g.fill();}g.restore();
+  g.fillStyle='rgba(252,209,22,.9)';g.beginPath();g.arc(W-60,250,70,0,TAU);g.fill();
+  // listras da bandeira, bem leves, correndo
+  g.save();g.globalAlpha=.10;g.fillStyle=WH;for(let i=-2;i<14;i++){const y=((i*170+t*40)%(16*170))-170;g.save();g.translate(0,y);g.rotate(-.12);g.fillRect(-200,0,W+400,70);g.restore();}g.restore();
+  // farinha flutuando
+  for(let i=0;i<50;i++){const x=hash(i)*W,y=(hash(i+5)*H-t*(20+hash(i+2)*40)+H*4)%H,r=2+hash(i+3)*4;g.fillStyle=`rgba(255,255,255,${.25+.35*hash(i+7)})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}}
+function T(g,s,x,y,size,col,o={}){const{f='Fred',w='',al='center',a=1}=o;if(a<=0)return;g.save();g.globalAlpha*=a;g.font=`${w} ${size}px ${f}`;g.textAlign=al;g.textBaseline='alphabetic';if(o.ls)g.letterSpacing=o.ls+'px';
+  const mw=o.mw||980,w0=g.measureText(s).width;if(w0>mw){g.translate(x,y);g.scale(mw/w0,1);g.translate(-x,-y);}
+  if(o.hard){g.fillStyle=o.hard;g.fillText(s,x+size*.05,y+size*.07);}g.fillStyle=col;g.fillText(s,x,y);g.restore();}
+// título grande que pula (branco com sombra dura azul-marinho)
+function title(g,s,x,y,size,k,o={}){if(k<=0)return;g.save();g.translate(x,y-size*.35);const e=eob(k);g.scale(e,e);g.rotate((1-eo(k))*(o.rot??-.15));g.globalAlpha=cl(k*3);T(g,s,0,size*.35,size,o.col||WH,{hard:o.hard||NAV,mw:o.mw||980});g.restore();}
+function card(g,x,y,w,h,k,o={}){if(k<=0)return false;const e=eob(k);g.save();g.translate(x+w/2,y+h/2);g.scale(e,e);g.rotate((1-eo(k))*(o.rot??.06));g.globalAlpha=cl(k*3);
+  g.fillStyle='rgba(15,45,87,.25)';g.beginPath();g.roundRect(-w/2+8,-h/2+14,w,h,o.r??34);g.fill();g.fillStyle=o.bg||WH;g.beginPath();g.roundRect(-w/2,-h/2,w,h,o.r??34);g.fill();g.translate(-w/2,-h/2);return true;}
+const endC=g=>g.restore();
+function logo(g,x,y,r,k){if(k<=0)return;const e=eob(k);g.save();g.translate(x,y);g.scale(e,e);g.globalAlpha=cl(k*3);g.fillStyle='rgba(15,45,87,.25)';g.beginPath();g.arc(8,14,r+10,0,TAU);g.fill();g.fillStyle=WH;g.beginPath();g.arc(0,0,r+10,0,TAU);g.fill();
+  g.beginPath();g.arc(0,0,r,0,TAU);g.clip();const s=(2*r)/1060;g.drawImage(I.logo,-551*s,-543*s,1100*s,1100*s);g.restore();g.save();g.strokeStyle=BLU;g.lineWidth=8;g.globalAlpha=cl(k*3);g.beginPath();g.arc(x,y,(r+10)*e,0,TAU);g.stroke();g.restore();}
+function photo(g,n,x,y,w,h,t,k,o={}){if(k<=0)return;const im=I[n],e=eob(k);g.save();g.translate(x+w/2,y+h/2);g.scale(e,e);g.rotate((o.rot||0)+(1-eo(k))*.1);g.globalAlpha=cl(k*3);g.fillStyle='rgba(15,45,87,.3)';g.beginPath();g.roundRect(-w/2+10,-h/2+16,w,h,40);g.fill();
+  g.fillStyle=WH;g.beginPath();g.roundRect(-w/2-12,-h/2-12,w+24,h+24,46);g.fill();g.beginPath();g.roundRect(-w/2,-h/2,w,h,36);g.clip();const z=1.08+.06*Math.sin(t*.6),s=Math.max(w/im.width,h/im.height)*z;g.drawImage(im,-im.width*s/2+(o.dx||0),-im.height*s/2+(o.dy||0),im.width*s,im.height*s);g.restore();}
+function chip(g,s,x,y,size,k,o={}){if(k<=0)return;g.save();g.font=`700 ${size}px Pop`;const tw=g.measureText(s).width+size*1.3,hh=size*1.8;g.translate(x,y);const e=eob(k);g.scale(e,e);g.rotate(o.rot||0);g.globalAlpha=cl(k*3);
+  g.fillStyle=o.bg||SUN;g.beginPath();g.roundRect(-tw/2,-hh/2,tw,hh,hh/2);g.fill();g.fillStyle=o.fg||NAV;g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,size*.06);g.restore();}
+function num(g,n,x,y,r,k,col=BLU){if(k<=0)return;g.save();g.translate(x,y);const e=eob(k);g.scale(e,e);g.fillStyle=col;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();T(g,String(n),0,r*.38,r*1.1,WH);g.restore();}
+// CTA final: "PEÇA PELO LINK" + seta pulando + área livre (y≈1300–1540) p/ a figurinha de link do Instagram
+function cta(g,t,t0,sub){const k=p(t,t0,t0+.35);title(g,'PEÇA PELO LINK',W/2,1080,120,k,{rot:-.08});
+  T(g,sub,W/2,1170,42,WH,{f:'Pop',w:600,a:p(t,t0+.3,t0+.6),hard:'rgba(15,45,87,.5)'});const ka=p(t,t0+.4,t0+.7);if(ka>0){const b=Math.abs(Math.sin((t-t0)*Math.PI*2))*26;g.save();g.globalAlpha=ka;g.translate(W/2,1235+b);g.fillStyle=SUN;g.beginPath();g.moveTo(-46,0);g.lineTo(46,0);g.lineTo(0,52);g.closePath();g.fill();g.strokeStyle=NAV;g.lineWidth=6;g.stroke();g.restore();}
+  // moldura tracejada só como guia? não: fica limpo (a figurinha entra aqui)
+}
+// pizza dividida em até 3 sabores (fatias se separando)
+function pizza3(g,x,y,r,t,k){if(k<=0)return;const im=I.foto_frango;const sp=12*eo(k);for(let i=0;i<3;i++){const a0=-Math.PI/2+i*TAU/3,a1=a0+TAU/3,am=(a0+a1)/2;g.save();g.translate(x+Math.cos(am)*sp*(1+Math.sin(t*4+i)*.3),y+Math.sin(am)*sp);g.beginPath();g.moveTo(0,0);g.arc(0,0,r,a0,a0+(a1-a0)*eo(cl(k*1.5-i*.25)));g.closePath();g.clip();
+  const s=r*2.4/im.width;g.drawImage(I[['foto_frango','foto_bacon','foto_meio'][i]],-im.width*s/2,-im.height*s/2+r*.25,im.width*s,im.height*s);g.restore();}
+  g.save();g.strokeStyle=WH;g.lineWidth=8;g.beginPath();g.arc(x,y,r+sp,0,TAU*eo(k));g.stroke();g.restore();}
+// transição: listras da bandeira (branco/azul) atravessam a tela
+function flagWipe(g,e){for(let i=0;i<9;i++){const d=i*.04,k=cl((e-d)/(1-.32)),x=lerp(W,-W,eio(k));g.fillStyle=i%2?WH:CEL;g.fillRect(x,i*H/9,W,H/9+1);}}
+
+// ---------- os 3 stories ----------
+const S=[];
+if(ST==1){window.DUR=10;
+  S.push([0,(g,t)=>{bg(g,t);logo(g,W/2,420,170,p(t,0,.4));title(g,'HOJE TEM',W/2,760,150,p(t,.35,.65));title(g,'PIZZA?',W/2,930,210,p(t,.6,.9),{col:SUN});
+    if(card(g,110,1060,860,330,p(t,1.4,1.75))){// relógio vai pra 18h30
+      const cx=165,cy=165,kh=eo(p(t,1.6,2.6));g.strokeStyle=BLU;g.lineWidth=10;g.beginPath();g.arc(cx,cy,110,0,TAU);g.stroke();for(let i=0;i<12;i++){const a=i/12*TAU;g.fillStyle=NAV;g.beginPath();g.arc(cx+Math.cos(a)*88,cy+Math.sin(a)*88,6,0,TAU);g.fill();}
+      const ah=lerp(-Math.PI/2,-Math.PI/2+TAU*(6.5/12),kh),am=lerp(-Math.PI/2,-Math.PI/2+TAU*6.5,kh);g.lineCap='round';g.strokeStyle=NAV;g.lineWidth=12;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(ah)*55,cy+Math.sin(ah)*55);g.stroke();g.strokeStyle=FI;g.lineWidth=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(am)*85,cy+Math.sin(am)*85);g.stroke();
+      T(g,'ABRIMOS ÀS',320,130,56,NAV,{al:'left'});T(g,'18H30',320,235,120,BLU,{al:'left'});T(g,'Terça a sábado · até 23h',320,295,40,NAV,{f:'Pop',w:500,al:'left'});endC(g);}
+    chip(g,'📅 Dá pra agendar antes!',W/2,1470,42,p(t,2.4,2.7),{rot:-.03});}]);
+  S.push([3.5,(g,t)=>{bg(g,t);title(g,'COMO PEDIR',W/2,420,140,p(t,3.55,3.85));
+    if(card(g,90,520,900,260,p(t,3.9,4.2))){num(g,1,130,130,70,1);T(g,'Toque no link',240,120,64,NAV,{al:'left'});T(g,'do Story ou da bio',240,185,42,BLU,{f:'Pop',w:500,al:'left'});
+      const kt=((t-4.2)%1);if(t>4.2){g.save();g.globalAlpha=1-kt;g.strokeStyle=FI;g.lineWidth=6;g.beginPath();g.arc(800,130,20+kt*70,0,TAU);g.stroke();g.restore();}g.font='90px Pop';g.fillText('👆',750,170);endC(g);}
+    if(card(g,90,820,900,330,p(t,4.8,5.1))){num(g,2,130,165,70,1);T(g,'Monte sua pizza',240,140,62,NAV,{al:'left',mw:500});T(g,'com até 3 sabores',240,205,46,FI,{f:'Pop',w:700,al:'left',mw:500});T(g,'56 sabores, até doces',240,265,40,BLU,{f:'Pop',w:500,al:'left',mw:500});endC(g);pizza3(g,875,985,100,t,p(t,5.1,5.8));}
+    if(card(g,90,1190,900,300,p(t,5.8,6.1))){num(g,3,130,150,70,1);T(g,'Pague como quiser',240,135,62,NAV,{al:'left'});
+      ['Pix','Cartão','VR/VA','Dinheiro'].forEach((s,i)=>chip(g,s,310+i*170,220,34,p(t,6.1+i*.12,6.4+i*.12),{bg:i%2?CEL:SUN,fg:NAV}));endC(g);}}]);
+  S.push([7,(g,t)=>{bg(g,t);photo(g,'foto_meio',140,300,800,640,t-7,p(t,7.05,7.4),{rot:-.03});chip(g,'🔥 Forno a lenha',W/2+220,330,40,p(t,7.4,7.7),{rot:.06,bg:FI,fg:WH});
+    cta(g,t,7.5,'Delivery ou retirada · Jd. Jamaica');}]);}
+if(ST==2){window.DUR=10;
+  const CB=[['I','Mussarela + Calabresa','105,90'],['II','Portuguesa + Toscana','115,90'],['III','Dois Queijos + Calabresa','105,90'],['IV','Mussarela + Baiana','109,90'],['V','Batata Frita + Três Queijos','115,90']];
+  S.push([0,(g,t)=>{bg(g,t);logo(g,W/2,400,150,p(t,0,.35));title(g,'COMBOS',W/2,700,190,p(t,.3,.6),{col:SUN});title(g,'2 PIZZAS + REFRI',W/2,840,96,p(t,.55,.85));
+    photo(g,'foto_frango',190,960,700,520,t,p(t,.8,1.15),{rot:.03});chip(g,'+ Refri 1,5L incluso',W/2,1510,44,p(t,1.2,1.5),{rot:-.04});}]);
+  S.push([2.5,(g,t)=>{bg(g,t);title(g,'ESCOLHA O SEU',W/2,370,110,p(t,2.55,2.85));
+    CB.forEach(([n,d,pr],i)=>{if(card(g,80,450+i*205,920,180,p(t,2.8+i*.45,3.15+i*.45),{rot:i%2?.04:-.04,r:30})){g.fillStyle=BLU;g.beginPath();g.roundRect(0,0,150,180,[30,0,0,30]);g.fill();T(g,n,75,118,80,WH);
+      T(g,'COMBO '+n,180,70,40,BLU,{al:'left'});T(g,d,180,135,46,NAV,{f:'Pop',w:700,al:'left',mw:520});
+      g.fillStyle=FI;g.beginPath();g.roundRect(720,30,180,120,24);g.fill();T(g,'R$',740,80,32,WH,{f:'Pop',w:700,al:'left'});T(g,pr,810,128,52,WH,{f:'Pop',w:700,mw:170});endC(g);}});}]);
+  S.push([7.5,(g,t)=>{bg(g,t);photo(g,'foto_bacon',190,330,700,560,t-7.5,p(t,7.55,7.9),{rot:.03});chip(g,'Refri: Dolly ou Fanta Guaraná 1,5L',W/2,940,34,p(t,7.8,8.1),{bg:WH});cta(g,t,7.9,'Delivery ou retirada · Jd. Jamaica');}]);}
+if(ST==3){window.DUR=10;
+  S.push([0,(g,t)=>{bg(g,t);title(g,'PEDIU PELO LINK,',W/2,420,104,p(t,0,.3));title(g,'GANHOU!',W/2,580,170,p(t,.25,.55),{col:SUN});
+    const k=p(t,.7,1.1);if(k>0){g.save();g.translate(W/2,950);g.rotate(t*.3);const e=eob(k);g.scale(e,e);g.fillStyle=FI;g.beginPath();for(let j=0;j<24;j++){const a=j/24*TAU,r=j%2?250:290;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();g.restore();
+      g.save();g.translate(W/2,950);g.scale(eob(k),eob(k));T(g,'10%',0,40,190,WH,{hard:'rgba(0,0,0,.25)'});T(g,'OFF',0,130,80,WH);g.restore();}
+    T(g,'nas pizzas, em pedidos',W/2,1340,48,WH,{f:'Pop',w:600,a:p(t,1.2,1.5),hard:'rgba(15,45,87,.5)'});T(g,'acima de R$ 90',W/2,1410,62,SUN,{f:'Pop',w:700,a:p(t,1.3,1.6),hard:NAV});}]);
+  S.push([2.5,(g,t)=>{bg(g,t);title(g,'CARTÃO FIDELIDADE',W/2,400,96,p(t,2.55,2.85));
+    if(card(g,90,500,900,560,p(t,2.8,3.1))){T(g,'La Celeste Pizzas',450,90,54,BLU);for(let i=0;i<10;i++){const cx=110+(i%5)*170,cy=200+Math.floor(i/5)*170,kk=p(t,3.2+i*.18,3.35+i*.18);g.strokeStyle=CEL;g.lineWidth=6;g.setLineDash([12,10]);g.beginPath();g.arc(cx,cy,62,0,TAU);g.stroke();g.setLineDash([]);
+      if(kk>0){g.save();g.translate(cx,cy);g.scale(lerp(1.8,1,eo(kk)),lerp(1.8,1,eo(kk)));g.rotate(-.25);g.globalAlpha=cl(kk*3);g.fillStyle=i==9?FI:BLU;g.beginPath();g.arc(0,0,58,0,TAU);g.fill();T(g,i==9?'🎁':'🍕',0,22,62,WH,{f:'Pop'});g.restore();}}
+      T(g,'Conclua 10 pedidos e ganhe',450,530,40,NAV,{f:'Pop',w:600});endC(g);}
+    chip(g,'🥤 1 REFRI GRÁTIS',W/2,1150,58,p(t,5.0,5.3),{bg:FI,fg:WH,rot:-.04});}]);
+  S.push([5.5,(g,t)=>{bg(g,t);photo(g,'foto_meio',140,330,800,640,t-5.5,p(t,5.55,5.9),{rot:-.03});title(g,'+ R$ 15',W/2,1110,150,p(t,5.9,6.2),{col:SUN});
+    T(g,'leve um BROTO DE CHOCOLATE',W/2,1220,52,WH,{f:'Pop',w:700,a:p(t,6.2,6.5),hard:NAV});T(g,'na compra de uma pizza salgada (fora da promoção)',W/2,1290,38,WH,{f:'Pop',w:500,a:p(t,6.3,6.6)});}]);
+  S.push([7.5,(g,t)=>{bg(g,t);T(g,'ESPECIALIDADES URUGUAIAS',W/2,380,56,SUN,{a:p(t,7.55,7.8),hard:NAV});
+    ['Artigas','Montevideo','Paysandu','Punta del Este'].forEach((s,i)=>chip(g,s,i%2?W/2+200:W/2-200,520+Math.floor(i/2)*130,46,p(t,7.7+i*.15,8.0+i*.15),{bg:i%3?WH:CEL,rot:(i%2?.04:-.04)}));
+    logo(g,W/2,850,120,p(t,7.9,8.2));cta(g,t,8.1,'Delivery ou retirada · Jd. Jamaica');}]);}
+
+// ---------- montagem ----------
+const A=document.createElement('canvas');A.width=W;A.height=H;const XA=A.getContext('2d');
+window.draw=function(t){let i=0;while(i<S.length-1&&t>=S[i+1][0])i++;X.reset();S[i][1](X,t);
+  // listras atravessando nos cortes (0,4s centrado no corte)
+  for(let j=1;j<S.length;j++){const k=(t-(S[j][0]-.2))/.4;if(k>0&&k<1)flagWipe(X,k);}
+  const fi=1-p(t,0,.25);if(fi>0){X.fillStyle=`rgba(117,170,219,${fi})`;X.fillRect(0,0,W,H);}};
+window.ready=true;
+</script>

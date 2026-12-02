@@ -1,0 +1,156 @@
+<!doctype html><meta charset="utf-8"><title>Thi.s Burguer Reels</title>
+<style>@font-face{font-family:Pop;font-weight:400;src:url(fonts/Poppins-Regular.ttf)}@font-face{font-family:Pop;font-weight:500;src:url(fonts/Poppins-Medium.ttf)}@font-face{font-family:Pop;font-weight:700;src:url(fonts/Poppins-Bold.ttf)}@font-face{font-family:Anton;src:url(fonts/Anton-400.woff2)}
+html,body{margin:0;background:#000}canvas{height:100vh;display:block;margin:auto}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+/* 50 — Thi.s Burguer (Taboão da Serra) — Reels 24s "NEON NOIR".
+   Fotos do cardápio (Cardápio Web) recortadas com BiRefNet → lanche na frente, nome gigante ATRÁS (contorno de neon + letreiro correndo),
+   fundo = a própria foto desfocada e escurecida (profundidade), tubos de neon se desenhando, brasas/fagulhas (defumado), fumaça, grão.
+   Motion blur real por supersampling temporal nos movimentos rápidos. Logo oficial sem alteração. 120bpm, cortes na batida. */
+const W=1080,H=1920,c=document.getElementById('c'),X=c.getContext('2d');
+for(const f of['400 60px Pop','500 60px Pop','700 60px Pop','60px Anton'])await document.fonts.load(f);
+const TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,k)=>a+(b-a)*k;
+const eo=k=>1-(1-cl(k))**3,eo5=k=>1-(1-cl(k))**5,ei=k=>cl(k)**3,eio=k=>{k=cl(k);return k<.5?4*k*k*k:1-(-2*k+2)**3/2;},eob=k=>{k=cl(k);const s=1.6;return 1+(s+1)*(k-1)**3+s*(k-1)**2;};
+const G='#80F527',GL='#DFFFC4',BK='#070807',WH='#FFFFFF',EM='#FF8A2A';
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=s;});const I={},C={},BG={};
+const PH=['bonefire_cherry_eleito_3_mel','baconator','chubby_pork','bonnie','fake_bm','fugazzeta_burger','little_darling','jalape_o_bacon_pastrami_chee','wow_frango_','scooby','american_cheese_bacon_fries'];
+for(const n of PH){I[n]=await L(`midia/${n}.jpg`);C[n]=await L(`midia/cutb_${n}.png`);}
+I.logo=await L('midia/logo.jpg');
+const cv=(w=W,h=H)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k;};
+// fundo de cada lanche: a própria foto, desfocada e escurecida (cache — nada de filter por quadro)
+for(const n of PH){const k=cv(),g=k.getContext('2d'),im=I[n],s=Math.max(W/im.width,H/im.height)*1.15;g.filter='blur(34px) brightness(.42) saturate(1.15)';g.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);BG[n]=k;}
+// fumaça (sprite) e grão
+const SMK=cv(512,512);{const g=SMK.getContext('2d');let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};g.filter='blur(22px)';for(let i=0;i<40;i++){const x=120+r()*270,y=120+r()*270,rr=30+r()*70;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(220,230,215,.22)');gr.addColorStop(1,'rgba(220,230,215,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill();}}
+const GR=[0,1,2].map(j=>{const k=cv(540,960),g=k.getContext('2d'),d=g.createImageData(540,960);let sd=99+j*31;for(let i=0;i<d.data.length;i+=4){sd=(sd*16807)%2147483647;const v=sd/2147483647*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);return k;});
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const flick=(t,t0)=>{const k=t-t0;if(k<0)return 0;if(k>.5)return 1;return[0,1,.15,0,1,.4,1,0,1,1,1][Math.min(10,Math.floor(k/.045))];};
+
+// ---------- kit ----------
+function font(g,size,f='Anton',w=''){g.font=`${w} ${size}px ${f}`;}
+function T(g,s,x,y,size,col,o={}){const{f='Anton',w='',al='center',ls=0,a=1}=o;if(a<=0)return;g.save();g.globalAlpha*=a;font(g,size,f,w);g.textAlign=al;g.textBaseline='alphabetic';if(ls)g.letterSpacing=ls+'px';
+  const mw=o.mw||1000,w0=g.measureText(s).width;if(w0>mw){g.translate(x,y);g.scale(mw/w0,1);g.translate(-x,-y);}
+  if(o.glow){g.shadowColor=o.glowc||col;g.shadowBlur=o.glow;}else if(o.sh){g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=o.sh;g.shadowOffsetY=o.sh/4;}g.fillStyle=col;g.fillText(s,x,y);if(o.glow){g.shadowBlur=o.glow*.35;g.fillText(s,x,y);}g.restore();}
+// texto que sobe de dentro de uma máscara, letra a letra
+function riseL(g,s,x,y,size,col,k,o={}){if(k<=0)return;g.save();font(g,size,o.f||'Anton',o.w||'');if(o.ls)g.letterSpacing=o.ls+'px';const tw=g.measureText(s).width,sc=Math.min(1,(o.mw||1000)/tw);g.beginPath();g.rect(0,y-size*1.02,W,size*1.22);g.clip();
+  g.translate(x,y);g.scale(sc,1);let cx=-tw/2;const n=s.length;for(let i=0;i<n;i++){const ch=s[i],cw=g.measureText(ch).width,ki=eo5(cl(k*1.6-i/n*.6));g.fillStyle=col;if(o.glow){g.shadowColor=col;g.shadowBlur=o.glow;}g.fillText(ch,cx,(1-ki)*size*1.15);cx+=cw+(o.ls||0);}g.restore();}
+// tubo de neon: contorno da letra se desenhando + acende piscando
+function neon(g,s,x,y,size,k,on,o={}){if(k<=0)return;const col=o.col||G;g.save();font(g,size);g.textAlign='left';g.textBaseline='alphabetic';if(o.ls)g.letterSpacing=o.ls+'px';const tw=g.measureText(s).width,sc=Math.min(1,(o.mw||1000)/tw);g.translate(x,y);g.scale(sc,1);g.lineJoin='round';
+  let cx=-tw/2;const n=s.length,D=size*5.5;for(let i=0;i<n;i++){const ch=s[i],cw=g.measureText(ch).width,ki=eio(cl(k*1.4-i/n*.4));if(ki>0){g.setLineDash([D*ki,D]);
+    g.shadowColor=col;g.shadowBlur=size*.18*(.4+.6*on);g.strokeStyle=col;g.globalAlpha=.55+.45*on;g.lineWidth=size*.05;g.strokeText(ch,cx,0);g.shadowBlur=size*.05;g.strokeStyle=on>.5?GL:col;g.lineWidth=size*.018;g.strokeText(ch,cx,0);
+    if(o.fill&&on>0){g.setLineDash([]);g.globalAlpha=o.fill*on;g.fillStyle=col;g.shadowBlur=size*.3;g.fillText(ch,cx,0);}}cx+=cw+(o.ls||0);}g.restore();}
+// letreiro correndo (texto gigante repetido) — contorno ou cheio
+function marquee(g,s,y,size,off,o={}){g.save();font(g,size);g.textBaseline='alphabetic';const seg=s+'  •  ',sw=g.measureText(seg).width;let x=-((off%sw)+sw)%sw;g.globalAlpha=o.a??1;
+  for(;x<W;x+=sw){if(o.stroke){g.strokeStyle=o.col||G;g.lineWidth=o.lw||4;if(o.glow){g.shadowColor=o.col||G;g.shadowBlur=o.glow;}g.strokeText(seg,x,y);}else{g.fillStyle=o.col||G;g.fillText(seg,x,y);}}g.restore();}
+// produto recortado: sombra de contato + aro de luz verde atrás
+function burger(g,n,x,y,w,o={}){const im=C[n];if(!im.width)return;const h=w*im.height/im.width;g.save();g.translate(x,y);g.rotate(o.rot||0);const s=o.s??1;g.scale(s,s);
+  if(o.rim!==0){g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(0,-h*.05,w*.2,0,-h*.05,w*.75);r.addColorStop(0,`rgba(128,245,39,${.22*(o.rim??1)})`);r.addColorStop(1,'rgba(128,245,39,0)');g.fillStyle=r;g.fillRect(-w,-h,w*2,h*2);g.restore();}
+  g.fillStyle='rgba(0,0,0,.55)';g.filter='none';g.beginPath();g.ellipse(0,h*.47,w*.4,h*.06,0,0,TAU);g.fill();g.imageSmoothingQuality='high';g.globalAlpha=o.a??1;g.drawImage(im,-w/2,-h/2,w,h);g.restore();}
+function bgPh(g,n,t,z=1,a=1){g.fillStyle=BK;g.fillRect(0,0,W,H);g.save();g.globalAlpha=a;const s=z+.04*Math.sin(t*.7);g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2,-H/2);g.drawImage(BG[n],0,0);g.restore();}
+function fullPh(g,n,t,z0,z1,ax=.5,ay=.5,dur=2){const im=I[n],z=lerp(z0,z1,eo(cl(t/dur))),s=Math.max(W/im.width,H/im.height)*z;g.drawImage(im,(W-im.width*s)*ax,(H-im.height*s)*ay,im.width*s,im.height*s);}
+// brasas subindo (determinístico), aditivas
+function embers(g,t,amt=1,y0=H){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<90*amt;i++){const sp=120+hash(i)*260,per=H/sp*1.2,ph=hash(i+9)*per,k=((t+ph)%per)/per;const x=hash(i+3)*W+Math.sin(t*1.7+i)*40*k,y=y0-k*H*1.15,r=1.5+hash(i+5)*3.5,a=(1-k)*(.5+.5*Math.sin(t*20+i*3));
+  if(a<=0)continue;const gr=g.createRadialGradient(x,y,0,x,y,r*5);gr.addColorStop(0,`rgba(255,200,120,${a})`);gr.addColorStop(.3,`rgba(255,120,30,${a*.5})`);gr.addColorStop(1,'rgba(255,90,0,0)');g.fillStyle=gr;g.fillRect(x-r*5,y-r*5,r*10,r*10);}g.restore();}
+function smoke(g,t,a=.5){g.save();g.globalAlpha=a;for(let i=0;i<5;i++){const s=1400+i*200,x=-300+((t*30*(1+i*.3)+i*400)%(W+800))-200,y=H*.25+i*300+Math.sin(t*.4+i)*60;g.drawImage(SMK,x-s/2,y-s/2,s,s);}g.restore();}
+function vig(g,a=.6){const r=g.createRadialGradient(W/2,H*.46,420,W/2,H*.46,1300);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=r;g.fillRect(0,0,W,H);}
+function shade(g,y0,y1,a){const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0));}
+function tube(g,x,y,w,k,h=8){if(k<=0)return;g.save();g.shadowColor=G;g.shadowBlur=26;g.fillStyle=G;g.fillRect(x+w*(1-eio(k))/2,y,w*eio(k),h);g.fillStyle=GL;g.fillRect(x+w*(1-eio(k))/2,y+h*.3,w*eio(k),h*.4);g.restore();}
+// chamada com linha: ponto pulsando no lanche → linha → etiqueta
+function callout(g,px,py,lx,ly,txt,k,t){if(k<=0)return;g.save();const e1=eo(cl(k*2.2)),e2=eo(cl(k*2.2-1));g.shadowColor=G;g.shadowBlur=16;g.fillStyle=G;const pr=10+3*Math.sin(t*8);g.beginPath();g.arc(px,py,pr*e1,0,TAU);g.fill();
+  g.strokeStyle=G;g.lineWidth=4;g.beginPath();g.arc(px,py,pr*2.2*e1,0,TAU*e1);g.stroke();const mx=lx,my=py;g.beginPath();g.moveTo(px,py);g.lineTo(lerp(px,mx,e1),py);if(e1>=1){g.lineTo(lx,lerp(py,ly,e2));}g.stroke();
+  if(e2>0){g.shadowBlur=0;font(g,40,'Pop','700');const tw=g.measureText(txt).width+48,al=lx>W/2?-1:1,bx=al>0?lx-24:lx-tw+24;g.globalAlpha=e2;g.fillStyle='rgba(7,8,7,.86)';g.beginPath();g.roundRect(bx,ly-40,tw,72,36);g.fill();g.strokeStyle=G;g.lineWidth=3;g.stroke();
+    g.fillStyle=WH;g.textAlign='left';g.textBaseline='middle';g.save();g.beginPath();g.rect(bx,ly-40,tw*e2,72);g.clip();g.fillText(txt,bx+24,ly-2);g.restore();}g.restore();}
+function logo(g,x,y,s,k,t){if(k<=0||!I.logo.width)return;g.save();const e=lerp(.6,1,eob(k));g.globalAlpha=cl(k*2);g.translate(x,y);g.scale(e,e);g.shadowColor=G;g.shadowBlur=80;g.fillStyle=G;g.beginPath();g.arc(0,0,s/2,0,TAU);g.fill();g.shadowBlur=0;g.save();g.clip();g.drawImage(I.logo,-s/2,-s/2,s,s);g.restore();g.restore();}
+function ring(g,x,y,r,k,on,lw=10){if(k<=0)return;g.save();g.translate(x,y);g.rotate(-Math.PI/2);g.shadowColor=G;g.shadowBlur=40*(.3+.7*on);g.strokeStyle=G;g.globalAlpha=.5+.5*on;g.lineWidth=lw;g.beginPath();g.arc(0,0,r,0,TAU*eio(k));g.stroke();g.strokeStyle=GL;g.lineWidth=lw*.35;g.shadowBlur=10;g.stroke();g.restore();}
+function pill(g,s,x,y,size,k,o={}){if(k<=0)return;g.save();font(g,size,'Pop','700');if(o.ls)g.letterSpacing=o.ls+'px';const tw=g.measureText(s).width+size*1.4,hh=size*1.75;g.translate(x,y);const e=eob(k);g.scale(e,e);g.globalAlpha=cl(k*2);
+  g.fillStyle=o.bg||'rgba(7,8,7,.8)';g.shadowColor=G;g.shadowBlur=24;g.beginPath();g.roundRect(-tw/2,-hh/2,tw,hh,hh/2);g.fill();g.strokeStyle=G;g.lineWidth=3;g.stroke();g.shadowBlur=0;g.fillStyle=o.fg||WH;g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,size*.05);g.restore();}
+
+// ---------- cenas ----------
+const S=[];const sc=(t0,fn,tr)=>S.push({t0,fn,tr});
+// 1 · GANCHO — "3º" em neon se desenha, o Bonefire Cherry sobe e fica NA FRENTE do número
+sc(0,(g,t)=>{g.fillStyle=BK;g.fillRect(0,0,W,H);const kb=p(t,.55,1.0);bgPh(g,'bonefire_cherry_eleito_3_mel',t,1.1,eo(kb));smoke(g,t,.35);
+  const cam=lerp(1,1.07,eio(p(t,.6,2.6)));g.save();g.translate(W/2,900);g.scale(cam,cam);g.translate(-W/2,-900);
+  const on=flick(t,.42);neon(g,'3',W/2-60,960,700,p(t,0,.45),on,{fill:.18*(1-p(t,1.4,2))+.08});neon(g,'º',W/2+240,620,290,p(t,.15,.5),on,{fill:.18*(1-p(t,1.4,2))+.08});
+  // o lanche sobe com mola
+  const ku=p(t,.55,1.05),y=lerp(H+500,1260,eo5(ku)),sq=t>1.05?1+.06*Math.exp(-(t-1.05)*8)*Math.cos((t-1.05)*28):1;if(ku>0)burger(g,'bonefire_cherry_eleito_3_mel',W/2,y+Math.sin(t*2.4)*6,1200,{s:sq,rot:(1-eo(ku))*-.25});g.restore();
+  embers(g,t,.6+.8*Math.exp(-Math.max(0,t-1.05)*2));shade(g,1250,1800,.9);shade(g,520,0,.55);
+  riseL(g,'ELEITO O',W/2,300,100,WH,p(t,.9,1.3),{ls:6});
+  riseL(g,'MELHOR BURGUER',W/2,1540,115,WH,p(t,1.05,1.45));riseL(g,'DO BRASIL',W/2,1665,135,G,p(t,1.25,1.65),{glow:30});
+  pill(g,'🏆  BURGER FEST',W/2,1770,36,p(t,1.6,1.9),{ls:3});vig(g,.5);},'zoom');
+// 2 · MACRO — a câmera mergulha no lanche: ingredientes na batida
+const MAC=[['COSTELA','DEFUMADA',.62,.52,2.2],['GORGONZOLA','SERRA DAS ANTAS',.5,.62,2.0],['BARBECUE','DE CEREJA',.35,.45,2.3],['BURGUER','130g GRELHADO',.55,.7,2.1]];
+sc(2.5,(g,t)=>{const i=Math.min(3,Math.floor((t-2.5)/.5)),t0=2.5+i*.5,[a,b,ax,ay,z]=MAC[i];g.fillStyle=BK;g.fillRect(0,0,W,H);const k=t-t0;
+  g.save();const dir=i%2?1:-1;g.translate(dir*lerp(60,-60,k/.5),0);fullPh(g,'bonefire_cherry_eleito_3_mel',k,z*1.12,z,ax,ay,.5);g.restore();g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,H);vig(g,.7);embers(g,t,.5);
+  const ka=p(t,t0,t0+.18),kb=p(t,t0+.08,t0+.28);
+  if(i%2==0){T(g,a,W/2,1000,lerp(300,200,eo(ka)),WH,{a:cl(ka*3),sh:30,mw:1000});T(g,b,W/2,1120,90,G,{a:cl(kb*3),glow:30,mw:960});}
+  else{riseL(g,a,W/2,1000,190,WH,ka*1.2,{mw:1000});riseL(g,b,W/2,1110,72,G,kb*1.2,{glow:24,ls:4,mw:980});}
+  // marcador de batida
+  for(let j=0;j<4;j++){g.fillStyle=j<=i?G:'rgba(255,255,255,.25)';g.fillRect(W/2-110+j*60,1260,40,6);}},'push');
+// 3 · MARCA — anel de neon se desenha e acende o logo; Taboão em tracking
+sc(4.5,(g,t)=>{g.fillStyle=BK;g.fillRect(0,0,W,H);const gl=g.createRadialGradient(W/2,760,40,W/2,760,820);gl.addColorStop(0,`rgba(128,245,39,${.25*flick(t,4.9)})`);gl.addColorStop(1,'rgba(128,245,39,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);smoke(g,t,.5);
+  const on=flick(t,4.85);ring(g,W/2,760,290,p(t,4.5,4.95),on,12);ring(g,W/2,760,320,p(t,4.6,5.05),on,4);logo(g,W/2,760,470,p(t,4.9,5.3),t);
+  const kt=p(t,5.1,5.7);if(kt>0)T(g,'TABOÃO DA SERRA',W/2,1250,lerp(80,110,eo(kt)),WH,{ls:lerp(60,6,eo(kt)),a:cl(kt*2),mw:1000});
+  tube(g,W/2-240,1300,480,p(t,5.4,5.8));T(g,'Rua Cesário Dau, 226 · Jd. Maria Rosa',W/2,1390,40,'rgba(255,255,255,.8)',{f:'Pop',w:500,a:p(t,5.6,5.9)});embers(g,t,.4);vig(g,.5);},'whip');
+// 4 · LINE-UP — lanche na frente, nome gigante atrás correndo, chamadas com linha
+const BUR=[['baconator','BACONATOR','O MAIS VENDIDO',[[.08,.05,'Duplo smash 90g',-1],[.25,-.28,'Bacon + picles',1]]],
+  ['chubby_pork','CHUBBY PORK','ASSINATURA DA CASA',[[-.2,-.22,'Pastrami de bacon',-1],[.15,.2,'Taleggio',1]]],
+  ['bonnie','BONNIE','CLÁSSICA COMBINAÇÃO',[[-.05,-.12,'Cebola no bourbon',-1],[.25,.12,'Cheddar da casa',1]]],
+  ['fake_bm','FAKE BM','2 SMASH + MOLHO ESPECIAL',[[-.25,.05,'Smash 90g x2',-1],[.2,-.1,'Molho especial',1]]],
+  ['fugazzeta_burger','FUGAZZETA','INSPIRAÇÃO PORTENHA',[[-.2,.08,'Defumado 180g',-1],[.22,-.08,'Raspas de limão',1]]]];
+const B0=6.5,BD=1.5;
+sc(B0,(g,t)=>{const i=Math.min(BUR.length-1,Math.floor((t-B0)/BD)),t0=B0+i*BD,[n,nm,tag,co]=BUR[i],k=t-t0,dir=i%2?-1:1;
+  bgPh(g,n,t,1.08);smoke(g,t,.3);
+  // letreiros atrás: contorno correndo pra um lado, cheio pro outro
+  const off=t*260;marquee(g,nm,760,250,off*dir,{stroke:true,col:'rgba(128,245,39,.55)',lw:3,glow:12});marquee(g,nm,1180,420,-off*1.3*dir,{stroke:true,col:G,lw:6,glow:30,a:.9});marquee(g,nm,1460,250,off*dir,{stroke:true,col:'rgba(255,255,255,.35)',lw:3});
+  // lanche entra girando do lado (com motion blur via supersampling), assenta e flutua
+  const ke=p(t,t0,t0+.38),x=lerp(W/2+dir*1200,W/2,eo5(ke)),rot=(1-eo5(ke))*dir*.6;const fl=Math.sin(t*2.6)*10;
+  burger(g,n,x,1040+fl,940,{rot:rot+Math.sin(t*1.3)*.02});
+  embers(g,t,.35);shade(g,300,0,.75);shade(g,1480,1920,.95);
+  riseL(g,nm,W/2,400,150,WH,p(t,t0+.12,t0+.42),{mw:980});T(g,tag,W/2,470,40,G,{f:'Pop',w:700,ls:5,a:p(t,t0+.3,t0+.5),glow:12});
+  const sx=W/2,sy=1040;co.forEach(([dx,dy,txt,side],j)=>{const px=sx+dx*900,py=sy+dy*700,lx=side<0?110:W-110,ly=py+(dy<0?-150:150);callout(g,px,py,lx,ly,txt,p(t,t0+.5+j*.3,t0+.95+j*.3),t);});
+  T(g,`0${i+1}`,90,1650,90,G,{al:'left',glow:20,a:p(t,t0+.2,t0+.4)});T(g,'/05',190,1650,50,'rgba(255,255,255,.5)',{al:'left'});T(g,'BURGUERS AUTORAIS',W-90,1640,40,WH,{f:'Pop',w:700,al:'right',ls:4});
+  vig(g,.55);},'cut');
+// 5 · ENTRADAS — dois recortes caem nos tempos, letreiro atrás
+sc(14,(g,t)=>{g.fillStyle=BK;g.fillRect(0,0,W,H);bgPh(g,'wow_frango_',t,1.1,.85);smoke(g,t,.35);marquee(g,'ENTRADAS INCRÍVEIS',760,300,t*300,{stroke:true,col:'rgba(128,245,39,.6)',lw:3,glow:14});
+  const k1=p(t,14.15,14.55),k2=p(t,14.65,15.05);
+  if(k1>0){const y=lerp(-500,850,eo5(k1));burger(g,'jalape_o_bacon_pastrami_chee',330,y+Math.sin(t*2)*8,620,{rot:(1-eo(k1))*-.5-.05});}
+  if(k2>0){const y=lerp(H+500,1250,eo5(k2));burger(g,'wow_frango_',740,y+Math.sin(t*2+1)*8,640,{rot:(1-eo(k2))*.5+.04});}
+  embers(g,t,.5);shade(g,330,0,.8);riseL(g,'ENTRADAS',W/2,400,170,WH,p(t,14.05,14.4));
+  callout(g,250,780,110,560,'Cheese balls · jalapeño',p(t,14.6,15.1),t);callout(g,820,1240,W-110,1520,'Wow, frango! · gochujang',p(t,15.1,15.6),t);
+  T(g,'+ American Cheese Bacon Fries',W/2,1700,44,WH,{f:'Pop',w:600,a:p(t,15.6,15.9),sh:12});vig(g,.55);},'flick');
+// 6 · PRÊMIOS — medalhas giram em 3D e acendem
+const AW=[['TOP 10','SÃO PAULO','Revelação 2026'],['TOP 20','BRASIL','Hambúrguer Perfeito'],['3º','BURGER FEST','Burger e Entrada']];
+sc(16.5,(g,t)=>{g.fillStyle=BK;g.fillRect(0,0,W,H);bgPh(g,'little_darling',t,1.12,.6);smoke(g,t,.45);embers(g,t,.5);
+  const on=flick(t,16.55);neon(g,'PREMIADO',W/2,440,190,p(t,16.5,16.9),on,{fill:.9});
+  AW.forEach(([a,b,c],j)=>{const k=p(t,17.0+j*.45,17.5+j*.45);if(k<=0)return;const y=720+j*330,sx=Math.cos((1-eo(k))*Math.PI*1.5);g.save();g.translate(W/2,y);g.scale(Math.abs(sx)||.01,1);
+    g.fillStyle='rgba(7,8,7,.85)';g.strokeStyle=G;g.lineWidth=5;g.shadowColor=G;g.shadowBlur=30;g.beginPath();g.roundRect(-430,-130,860,260,40);g.fill();g.stroke();g.shadowBlur=0;
+    g.fillStyle=G;g.beginPath();g.arc(-300,0,92,0,TAU);g.fill();T(g,a,-300,a.length>3?24:36,a.length>3?64:110,BK,{mw:170});T(g,b,90,-14,84,WH,{mw:560});T(g,c,90,58,40,G,{f:'Pop',w:600,mw:560});g.restore();});
+  vig(g,.5);},'push');
+// 7 · CTA — letreiro "PEÇA AGORA" se desenha, logo, site com toque
+sc(19.5,(g,t)=>{g.fillStyle=BK;g.fillRect(0,0,W,H);bgPh(g,'fake_bm',t,1.1,.55);smoke(g,t,.5);
+  burger(g,'little_darling',W/2,1560,700,{s:lerp(.8,1,eo5(p(t,19.6,20.1))),rim:1.2});embers(g,t,.7);
+  logo(g,W/2,500,300,p(t,19.55,19.95),t);ring(g,W/2,500,175,p(t,19.5,19.9),flick(t,19.7),6);
+  const on=flick(t,20.2);neon(g,'PEÇA AGORA',W/2,900,200,p(t,19.9,20.4),on,{fill:.9});
+  const kp=p(t,20.6,20.9);pill(g,'thisburguer.com.br',W/2,1040,54,kp,{bg:G,fg:BK});
+  // dedo tocando no botão
+  const kt=p(t,21.0,21.4);if(kt>0&&kt<1){g.save();g.globalAlpha=Math.sin(kt*Math.PI);g.strokeStyle=WH;g.lineWidth=5;g.beginPath();g.arc(W/2+180,1050,20+kt*60,0,TAU);g.stroke();g.restore();}
+  T(g,'Delivery pelo site · Taboão da Serra',W/2,1170,42,WH,{f:'Pop',w:500,a:p(t,21.0,21.3),sh:10});T(g,'@thi.s_burguer',W/2,1250,60,G,{f:'Pop',w:700,a:p(t,21.2,21.5),glow:16});
+  vig(g,.5);const fo=p(t,23.4,24);if(fo>0){g.fillStyle=`rgba(0,0,0,${fo})`;g.fillRect(0,0,W,H);}},'push');
+window.DUR=24;
+
+// ---------- montagem: transições + motion blur + grão ----------
+const TR={zoom:.32,push:.3,whip:.3,cut:.0,flick:.25};
+const A=cv(),XA=A.getContext('2d'),Bc=cv(),XB=Bc.getContext('2d'),Nc=cv(),XN=Nc.getContext('2d'),Mc=cv(),XM=Mc.getContext('2d');
+function scene(g,t){let i=0;while(i<S.length-1&&t>=S[i+1].t0)i++;const s=S[i];g.reset();s.fn(g,t);const prev=S[i-1],ty=prev&&prev.tr,d=TR[ty]||0,k=t-s.t0;
+  if(i>0&&k<d){XN.reset();XN.drawImage(g.canvas,0,0);XB.reset();prev.fn(XB,t);const e=eio(k/d);g.reset();
+    if(ty=='zoom'){// mergulho: a cena velha cresce pro centro do lanche, a nova sai do zoom
+      const z1=lerp(1,4,ei(k/d));g.save();g.translate(W/2,1000);g.scale(z1,z1);g.translate(-W/2,-1000);g.drawImage(Bc,0,0);g.restore();g.globalAlpha=eo(cl(k/d*1.6-.4));const z2=lerp(2.2,1,eo(k/d));g.save();g.translate(W/2,H/2);g.scale(z2,z2);g.translate(-W/2,-H/2);g.drawImage(Nc,0,0);g.restore();g.globalAlpha=1;}
+    else if(ty=='push'){const y=H*(1-e);g.drawImage(Bc,0,y-H);g.drawImage(Nc,0,y);g.save();g.shadowColor=G;g.shadowBlur=40;g.fillStyle=G;g.fillRect(0,y-5,W,10);g.restore();}
+    else if(ty=='whip'){const x=W*(1-e);g.drawImage(Bc,x-W,0);g.drawImage(Nc,x,0);}
+    else if(ty=='flick'){const f=[1,0,1,1,0,0,1,0,0,0][Math.min(9,Math.floor(k/d*10))];g.drawImage(f?Bc:Nc,0,0);}}
+  return i;}
+// janelas com motion blur (movimentos rápidos)
+const MB=[[.55,1.0],[2.45,2.85],[4.45,4.8],[14.1,14.5],[14.6,15.0],[16.45,16.8],[19.45,19.8]];for(let i=0;i<5;i++)MB.push([B0+i*BD-.02,B0+i*BD+.36]);
+window.draw=function(t){const mb=MB.some(([a,b])=>t>=a&&t<=b);if(!mb){scene(X,t);}
+  else{const n=6,sh=1/60;XM.reset();XM.globalCompositeOperation='lighter';for(let j=0;j<n;j++){scene(XA,t-sh*j/n);XM.globalAlpha=1/n;XM.drawImage(A,0,0);}X.reset();X.drawImage(Mc,0,0);}
+  X.save();X.globalCompositeOperation='overlay';X.globalAlpha=.1;X.drawImage(GR[Math.floor(t*30)%3],0,0,W,H);X.restore();};
+window.ready=true;
+</script>
