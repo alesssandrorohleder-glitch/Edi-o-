@@ -477,3 +477,7 @@ e escolher a que não deforma o produto; usar só o trecho limpo do clipe.
   3 Vantagens do link (10% OFF pizzas acima de R$90, fidelidade 10 pedidos = refri grátis, +R$15 broto de chocolate, especialidades uruguaias Artigas/Montevideo/Paysandu/Punta del Este). Todos terminam com "PEÇA PELO LINK" + seta + espaço livre p/ figurinha de link.
 - Dados do Zesto (pedido.zesto.menu = Didi/99): `menu-api.zesto.menu/bitoque/v1/api/shop/index` e `item/detail` capturados com Playwright (`midia/shop.json`, `midia/sabores.json`); fotos em s3-uspu-cdn.didiglobal.com. Rua Padre Correia de Almeida, 17.
 - Identidade: celeste do Uruguai #75AADB + listras da bandeira + sol amarelo, Fredoka + Poppins; transição = listras da bandeira atravessando. Logo (chef no mapa do Uruguai) tirado da imagem do combo, sem alteração. Promoções/preços vêm da plataforma — conferir antes.
+
+### 54 — "Como anular a prensa" (46s) — `54-anular-prensa` — estilo HUD do 34 + legenda
+- Original, inspirado no conceito de um vídeo do @ryanandchetna (não repostar o vídeo dele; pode creditar na legenda). Narração Piper + **legenda palavra a palavra** (`legenda()`, caixa até y 1440).
+- Roteiro: perdeu em 2s pra prensa → ponto fraco → 1 não deixe chegar no centro → 2 curve o punho pra dentro (punho reto × curvado, vale no rúqui e top roll) → 3 saiu na frente: curva o punho e puxa pra trás → resumo → compartilha → segue.

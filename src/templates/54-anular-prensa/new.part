@@ -1,0 +1,55 @@
+/* ================= 54 — COMO ANULAR A PRENSA (46s) ================= */
+const PRESS={dc:[-200,150],sh:[-20,10],eo_:[-20,0],ct:-.6},CENTER={dc:[40,40],ct:.05},HOLD={dc:[-60,-40],eh:[-10,0],sh:[-20,-10],ct:-.15},CUP={dc:[-90,-110],eh:[-25,0],sh:[-40,-20],ct:-.3};
+// pulso de lado: antebraço + punho; cup 0 = reto (vermelho), 1 = curvado pra dentro (verde)
+function wristDia(g,x,y,s,cup,t,k=1){if(k<=0)return;g.save();g.globalAlpha=k;g.translate(x,y);g.scale(s,s);
+  const A=[-260,120],B=[0,0],ang=lerp(-.05,-1.0,cup),R=[B[0]+Math.cos(ang)*150,B[1]+Math.sin(ang)*150];
+  limb(g,A,B,70,52,22,SKIN,SKD,SKL,-1,'fo');fist(g,R[0]*.6,R[1]*.6,62,ang,SKIN,SKD,SKL);
+  const col=cup>.5?HG:HR;g.strokeStyle=col;g.lineWidth=7;g.shadowColor=col;g.shadowBlur=14;g.lineCap='round';
+  g.beginPath();g.moveTo(A[0]*.6,A[1]*.6);g.lineTo(0,0);g.lineTo(R[0],R[1]);g.stroke();g.fillStyle=col;g.beginPath();g.arc(0,0,14,0,TAU);g.fill();
+  g.beginPath();g.arc(0,0,90,Math.atan2(-A[1],-A[0]),ang,true);g.stroke();g.restore();}
+// faixa do centro da mesa + zona segura
+function centerLine(g,P,k,safe=0){if(k<=0)return;g.save();g.globalAlpha=k;g.setLineDash([22,14]);g.strokeStyle=HY;g.lineWidth=6;g.beginPath();g.moveTo(540,560);g.lineTo(540,1450);g.stroke();g.setLineDash([]);
+  T(g,'CENTRO',540,540,40,HY,{f:'Pop',ls:3});if(safe>0){g.globalAlpha=k*safe*.18;g.fillStyle=HG;g.fillRect(80,600,440,820);g.globalAlpha=k*safe;T(g,'SEU LADO',300,1400,46,HG,{f:'Pop',ls:3});}g.restore();}
+// legenda (palavra atual em destaque), sempre acima de y≈1450
+const FL=Wd.falas||Wd;
+function legenda(g,t){const f=FL.find(o=>t>=o.t0-.05&&t<=o.t1+.25);if(!f)return;const ws=f.txt.split(' '),tot=ws.reduce((a,w)=>a+w.length+1,0);let acc=0,cur=0;
+  const fr_=cl((t-f.t0)/(f.t1-f.t0));for(let i=0;i<ws.length;i++){acc+=ws[i].length+1;if(acc/tot>=fr_){cur=i;break;}cur=i;}
+  g.save();g.font='700 46px Pop';const lines=[[]];let lw=0;ws.forEach((w,i)=>{const ww=g.measureText(w+' ').width;if(lw+ww>900&&lines.at(-1).length){lines.push([]);lw=0;}lines.at(-1).push([w,i,ww]);lw+=ww;});
+  const lh=60,y0=1440-lines.length*lh;const bw=Math.max(...lines.map(l=>l.reduce((a,o)=>a+o[2],0)))+60;rr(g,W/2-bw/2,y0-12,bw,lines.length*lh+24,22);g.fillStyle='rgba(0,0,0,.62)';g.fill();
+  lines.forEach((l,j)=>{let x=W/2-l.reduce((a,o)=>a+o[2],0)/2;for(const[w,i,ww]of l){g.fillStyle=i==cur?HG:(i<cur?WHT:'rgba(255,255,255,.7)');g.textAlign='left';g.fillText(w,x,y0+j*lh+46);x+=ww;}});g.restore();}
+
+// 1 · gancho: você é prensado em 2s
+sc(0,'dark','cut',(g,u,t)=>{gym(g);const k=eio(p(t,.3,2.0));stage(g,t,{z:1.25,cx:540,cy:980,shake:.6,...mix(CENTER,PRESS,k)});
+  if(t<2.1)timerRing(g,880,420,80,p(t,0,2),(2-Math.min(2,t)).toFixed(1));
+  const d=p(t,2.0,2.3);desat(g,d);stamp(g,'PRENSADO',W/2,760,150,HR,p(t,2.1,2.4));
+  slam(g,'EM 2 SEGUNDOS',W/2,1180,96,WHT,p(t,2.4,2.6),{stroke:INK,sw:10});});
+// 2 · ponto fraco
+sc(3.5,'dark','zoom',(g,u,t)=>{gym(g);const P=stage(g,t,{z:1.35,cx:540,cy:1000,shake:.2,...PRESS});glow(g,P.Wh[0],P.Wh[1],120+10*Math.sin(t*10),'rgba(255,212,59,A)',.7*p(t,4.0,4.5));
+  title(g,'A PRENSA','TEM UM PONTO FRACO',p(t,3.55,3.85));chip(g,'PONTO FRACO',P.Wh[0],P.Wh[1]-170,p(t,4.3,4.6),HY);});
+// 3 · passo 1: não deixe chegar no centro
+sc(5.7,'dark','whipL',(g,u,t)=>{gym(g);const k1=eio(p(t,8.4,10.3)),k2=eio(p(t,11.2,12.6));const o=t<11.2?mix(HOLD,CENTER,k1):mix(CENTER,HOLD,k2);
+  const P=stage(g,t,{z:1.1,cx:540,cy:1000,shake:.25,...o});centerLine(g,P,p(t,6.0,6.4),p(t,11.1,11.5));step(g,1,t,5.8);title(g,'PRIMEIRO','NÃO DEIXE ELE CHEGAR NO CENTRO',p(t,5.75,6.05));
+  if(t>8.3&&t<11.2)arw(g,[P.C[0]-120,P.C[1]-120],[560,P.C[1]-120],HR,p(t,8.4,9.2));if(t>11.2)arw(g,[P.C[0]+60,P.C[1]-150],[P.C[0]-140,P.C[1]-150],HG,p(t,11.3,12));
+  if(t>12.4){gauge(g,lerp(70,100,p(t,12.4,13.2)),lerp(100,72,p(t,12.4,13.2)),p(t,12.4,12.7));}});
+// 4 · passo 2: curve o punho
+sc(14.2,'dark','circle',(g,u,t)=>{gym(g);step(g,2,t,14.3);title(g,'SEGUNDO','CURVE O PUNHO PRA DENTRO',p(t,14.25,14.55));
+  const cup=t<20.1?0:eio(p(t,20.1,21.0));wristDia(g,600,850,1.45,cup,t,p(t,14.6,15.0));
+  if(t>17.6&&t<20.1){chip(g,'PUNHO RETO',W/2,1150,p(t,17.7,18.0),HR,WHT);slam(g,'= ELE TERMINA',W/2,1270,70,HR,p(t,18.3,18.5),{stroke:INK,sw:8});}
+  if(t>20.1){chip(g,'PUNHO CURVADO',W/2,1150,p(t,20.3,20.6),HG);slam(g,'= ELE TRAVA',W/2,1270,70,HG,p(t,21.0,21.2),{stroke:INK,sw:8});}});
+// 5 · vale pro hook e pro top roll
+sc(23.2,'dark','whipL',(g,u,t)=>{gym(g);title(g,'VALE PRAS DUAS','',p(t,23.25,23.55));
+  wristDia(g,330,760,.9,eio(p(t,23.6,24.4)),t,p(t,23.4,23.7));wristDia(g,800,760,.9,eio(p(t,24.0,24.8)),t,p(t,23.8,24.1));
+  chip(g,'HOOK',300,1010,p(t,23.6,23.9),HUD);chip(g,'TOP ROLL',780,1010,p(t,24.0,24.3),HUD);
+  slam(g,'PUNHO CURVADO',W/2,1230,110,HG,p(t,25.3,25.5),{stroke:INK,sw:10});});
+// 6 · passo 3: ele saiu na frente → curva e puxa
+sc(27.6,'dark','zoom',(g,u,t)=>{gym(g);const a=eio(p(t,27.7,28.6)),b=eio(p(t,31.0,31.8)),c=eio(p(t,32.6,33.8));let o=mix(CENTER,PRESS,a*.7);if(t>31)o=mix(o,CUP,b*.6);if(t>32.6)o=mix(o,ANTI,c);
+  const P=stage(g,t,{z:1.25,cx:540,cy:990,shake:.4,...o});step(g,3,t,27.7);title(g,'TERCEIRO','ELE SAIU NA FRENTE?',p(t,27.65,27.95));
+  if(t<30.9)slam(g,'SEM PÂNICO',W/2,1180,110,HY,p(t,29.0,29.2),{stroke:INK,sw:10});
+  chip(g,'1 · CURVE O PUNHO',W/2,620,p(t,31.0,31.3),HG);chip(g,'2 · PUXE PRA TRÁS',W/2,740,p(t,32.6,32.9),HG);if(t>32.6)arw(g,[P.C[0]+40,P.C[1]-160],[P.C[0]-200,P.C[1]-220],HG,p(t,32.7,33.4));});
+// 7 · resumo
+sc(34.7,'dark','up',(g,u,t)=>{gym(g);title(g,'RESUMINDO','',p(t,34.75,35.05));
+  [['SEGURE O CENTRO',35.3],['CURVE O PUNHO',36.0],['PUXE PRA TRÁS',36.8]].forEach(([s,t0],i)=>{const k=p(t,t0,t0+.3);if(k<=0)return;const y=640+i*180;g.save();g.globalAlpha=cl(k*3);g.translate((1-eo(k))*-80,0);
+    rr(g,150,y-70,780,130,30);g.fillStyle='rgba(10,12,14,.85)';g.fill();g.strokeStyle='rgba(54,242,122,.5)';g.lineWidth=4;g.stroke();g.beginPath();g.arc(230,y-5,42,0,TAU);g.fillStyle=HG;g.fill();T(g,''+(i+1),230,y+24,70,INK);T(g,s,300,y+22,70,WHT,{al:'left',maxw:600});g.restore();});});
+// 8 · compartilha
+sc(38.5,'dark','cut',(g,u,t)=>{gym(g);stage(g,t,{z:1.1,cx:540,cy:1000,shake:.3,...PRESS});g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,W,H);title(g,'MANDA PRO AMIGO','QUE SÓ SABE EMPURRAR',p(t,38.55,38.85));
+  slam(g,'COMPARTILHA',W/2,1180,130,HG,p(t,39.6,39.8),{stroke:INK,sw:12});});

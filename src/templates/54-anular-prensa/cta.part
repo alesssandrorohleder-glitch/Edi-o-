@@ -1,0 +1,13 @@
+// 16 · segue o perfil
+sc(41.10,'dark','circle',(g,u,t)=>{gym(g);const k=eob(p(t,41.15,41.60));g.save();g.translate(W/2,860);g.scale(k,k);
+  rr(g,-400,-330,800,660,60);g.fillStyle='rgba(10,12,14,.9)';g.fill();g.strokeStyle='rgba(54,242,122,.5)';g.lineWidth=4;g.stroke();
+  g.save();g.beginPath();g.arc(0,-150,130,0,TAU);g.clip();g.drawImage(AV,-130,-280,260,260);g.restore();g.strokeStyle=HG;g.lineWidth=6;g.beginPath();g.arc(0,-150,132,0,TAU);g.stroke();
+  T(g,'ARMWERSTLING Every Day',0,40,56,WHT,{f:'Pop',maxw:720});T(g,'@armwerstlingdicas',0,100,44,HG,{f:'Pop'});
+  const fol=t>41.76,bw=fol?440:380;g.save();g.translate(0,220);const pr=fol?1-.08*Math.exp(-(t-41.76)*12):1;g.scale(pr,pr);rr(g,-bw/2,-62,bw,124,62);g.fillStyle=fol?'rgba(255,255,255,.12)':HG;g.fill();
+  T(g,fol?'✓ SEGUINDO':'SEGUIR',0,26,72,fol?WHT:INK);g.restore();
+  const ck=p(t,41.45,41.76),hx=lerp(260,60,eo(ck)),hy=lerp(560,250,eo(ck));if(t<42.80){g.save();g.translate(hx,hy);g.rotate(-.4);g.fillStyle=WHT;g.beginPath();g.arc(0,0,34,0,TAU);g.fill();g.fillRect(-12,-110,26,110);g.beginPath();g.arc(1,-110,13,0,TAU);g.fill();g.restore();
+    if(fol){const r=p(t,41.76,42.20);g.strokeStyle=`rgba(255,255,255,${1-r})`;g.lineWidth=8;g.beginPath();g.arc(60,220,40+r*120,0,TAU);g.stroke();}}
+  g.restore();
+  slam(g,'SEGUE O PERFIL',W/2,1340,150,HG,p(t,41.22,41.40),{stroke:INK,sw:12});rise(g,'@armwerstlingdicas',W/2,1430,60,WHT,p(t,42.20,42.50),{f:'Pop'});});
+
+
