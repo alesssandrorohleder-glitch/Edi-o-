@@ -1,0 +1,134 @@
+<!doctype html><meta charset="utf-8"><title>Jet Pizzas Reels</title>
+<style>@font-face{font-family:Pop;font-weight:400;src:url(fonts/Poppins-Regular.ttf)}@font-face{font-family:Pop;font-weight:500;src:url(fonts/Poppins-Medium.ttf)}@font-face{font-family:Pop;font-weight:700;src:url(fonts/Poppins-Bold.ttf)}@font-face{font-family:Bowl;src:url(fonts/BowlbyOne-400.woff2)}@font-face{font-family:Anton;src:url(fonts/Anton-400.woff2)}
+html,body{margin:0;background:#000}canvas{height:100vh;display:block;margin:auto}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+/* 51 — Jet Pizzas (#jetéjet, 14 lojas SP) — Reels 24s "DE OUTRO MUNDO".
+   Conceito do próprio slogan deles ("a pizza de outro mundo" + mascote alien): espaço, feixe de abdução amarelo, pizzas vistas por
+   escotilhas de nave girando como planetas, passagem pela escotilha (zoom-through), dobra espacial (warp), tipografia de adesivo
+   (Bowlby One amarela com contorno preto e sombra dura, como o logo). Fotos 4500px do site; logo e mascote sem alteração. 120bpm. */
+const W=1080,H=1920,c=document.getElementById('c'),X=c.getContext('2d');
+for(const f of['400 60px Pop','500 60px Pop','700 60px Pop','60px Bowl','60px Anton'])await document.fonts.load(f);
+const TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,k)=>a+(b-a)*k;
+const eo=k=>1-(1-cl(k))**3,eo5=k=>1-(1-cl(k))**5,ei=k=>cl(k)**3,eio=k=>{k=cl(k);return k<.5?4*k*k*k:1-(-2*k+2)**3/2;},eob=k=>{k=cl(k);const s=1.8;return 1+(s+1)*(k-1)**3+s*(k-1)**2;};
+const Y='#FFD119',YD='#C99700',BK='#0E0E10',WH='#FFFFFF',SP0='#07041A',SP1='#251052',AL='#8EE04A';
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=s;});const I={};
+for(const n of['frango_catupiry','jetlove','jetuva','napolitana','pepperoni','pistache','portuguesa','prestigio','toscana'])I[n]=await L(`midia/${n}.jpg`);
+I.logo=await L('midia/logojet.png');I.alien=await L('midia/alien_comemorando.png');
+const cv=(w=W,h=H)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k;};
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+// nebulosa (cache)
+const NEB=cv();{const g=NEB.getContext('2d');const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,SP0);gr.addColorStop(.55,SP1);gr.addColorStop(1,SP0);g.fillStyle=gr;g.fillRect(0,0,W,H);g.filter='blur(60px)';
+  for(let i=0;i<9;i++){const x=hash(i)*W,y=hash(i+4)*H,r=250+hash(i+8)*350,col=['rgba(140,60,255,.35)','rgba(60,90,255,.3)','rgba(255,90,200,.18)','rgba(255,209,25,.10)'][i%4];const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);}}
+const GR=[0,1,2].map(j=>{const k=cv(540,960),g=k.getContext('2d'),d=g.createImageData(540,960);let sd=99+j*31;for(let i=0;i<d.data.length;i+=4){sd=(sd*16807)%2147483647;const v=sd/2147483647*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);return k;});
+// meio-tom amarelo (cache) p/ fundos pop
+const HT=cv();{const g=HT.getContext('2d');g.fillStyle=Y;g.fillRect(0,0,W,H);g.fillStyle='rgba(201,151,0,.55)';for(let y=0;y<H;y+=34)for(let x=(y/34%2)*17;x<W;x+=34){const d=Math.hypot(x-W/2,y-H*.42)/1100,r=cl(1-d)*13;if(r>.5){g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}}}
+
+// ---------- kit ----------
+function space(g,t,o={}){g.drawImage(NEB,0,0);const n=o.n??220;for(let i=0;i<n;i++){const x=hash(i)*W,y=(hash(i+1)*H+t*(8+hash(i+2)*30))%H,r=.6+hash(i+3)*2.2,a=.35+.65*Math.abs(Math.sin(t*(1+hash(i+5)*3)+i));g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}}
+// dobra espacial: riscos de estrela vindo do centro
+function warp(g,t,k,cx=W/2,cy=H*.48){if(k<=0)return;g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(let i=0;i<160;i++){const a=hash(i)*TAU,d0=(hash(i+7)*900+t*1400*k)%1300+40,len=k*(60+hash(i+3)*380)*(d0/700);
+  const x1=cx+Math.cos(a)*d0,y1=cy+Math.sin(a)*d0*1.3,x2=cx+Math.cos(a)*(d0+len),y2=cy+Math.sin(a)*(d0+len)*1.3;g.strokeStyle=i%7==0?`rgba(255,209,25,${.8*k})`:`rgba(220,225,255,${.75*k})`;g.lineWidth=1.5+hash(i+9)*3;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}g.restore();}
+// texto adesivo: amarelo, contorno preto grosso, sombra dura (como o logo)
+function stk(g,s,x,y,size,k,o={}){if(k<=0)return;const fill=o.fill||Y,str=o.str||BK;g.save();g.font=`${size}px Bowl`;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';const tw=g.measureText(s).width,sc=Math.min(1,(o.mw||980)/tw);
+  const e=o.pop===false?1:eob(k);g.translate(x,y-size*.35);g.rotate((o.rot||0)+(1-eo(k))*(o.spin??-.25));g.scale(sc*e,e);g.translate(0,size*.35);g.globalAlpha=cl(k*3);
+  const sw=size*.16;g.fillStyle=str;g.strokeStyle=str;g.lineWidth=sw*2;g.save();g.translate(size*.07,size*.09);g.strokeText(s,0,0);g.fillText(s,0,0);g.restore();g.strokeText(s,0,0);g.fillStyle=fill;g.fillText(s,0,0);g.restore();}
+// palavra que entra letra a letra pulando
+function stkL(g,s,x,y,size,k,o={}){if(k<=0)return;g.save();g.font=`${size}px Bowl`;const tw=g.measureText(s).width,sc=Math.min(1,(o.mw||980)/tw);g.translate(x,y);g.scale(sc,sc);let cx=-tw/2;const n=s.length;
+  for(let i=0;i<n;i++){const ch=s[i],cw=g.measureText(ch).width,ki=cl(k*1.5-i/n*.5);if(ki>0)stk(g,ch,cx+cw/2,0,size,ki,{...o,mw:9999,spin:(i%2?.4:-.4)});cx+=cw;}g.restore();}
+function sticker(g,s,x,y,size,k,o={}){if(k<=0)return;g.save();g.font=`700 ${size}px Pop`;const tw=g.measureText(s).width+size*1.2,hh=size*1.7;g.translate(x,y);g.rotate(o.rot??-.05);const e=eob(k);g.scale(e,e);g.globalAlpha=cl(k*3);
+  g.fillStyle=BK;g.fillRect(-tw/2+8,-hh/2+10,tw,hh);g.fillStyle=o.bg||Y;g.fillRect(-tw/2,-hh/2,tw,hh);g.strokeStyle=BK;g.lineWidth=6;g.strokeRect(-tw/2,-hh/2,tw,hh);g.fillStyle=o.fg||BK;g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,size*.06);g.restore();}
+function cover(g,im,t,z0,z1,ax=.5,ay=.5,dur=2,dy=0){const z=lerp(z0,z1,eo(cl(t/dur))),s=Math.max(W/im.width,H/im.height)*z;g.drawImage(im,(W-im.width*s)*ax,(H-im.height*s)*ay+dy,im.width*s,im.height*s);}
+// feixe de abdução (cone amarelo com partículas subindo)
+function beam(g,t,x,w0,w1,y0,y1,a){if(a<=0)return;g.save();g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,`rgba(255,230,120,${.55*a})`);gr.addColorStop(1,`rgba(255,209,25,${.12*a})`);g.fillStyle=gr;
+  g.beginPath();g.moveTo(x-w0/2,y0);g.lineTo(x+w0/2,y0);g.lineTo(x+w1/2,y1);g.lineTo(x-w1/2,y1);g.closePath();g.fill();
+  for(let i=0;i<70;i++){const k=((t*.5+hash(i))%1),yy=lerp(y1,y0,k),ww=lerp(w1,w0,k),xx=x+(hash(i+3)-.5)*ww*.9;g.fillStyle=`rgba(255,240,170,${a*(1-k)*.9})`;g.beginPath();g.arc(xx,yy,2+hash(i+5)*4,0,TAU);g.fill();}
+  // anéis do feixe
+  for(let j=0;j<4;j++){const k=((t*.8+j/4)%1),yy=lerp(y1,y0,k),ww=lerp(w1,w0,k);g.strokeStyle=`rgba(255,230,120,${a*.5*(1-k)})`;g.lineWidth=4;g.beginPath();g.ellipse(x,yy,ww/2,ww*.08,0,0,TAU);g.stroke();}g.restore();}
+// escotilha de nave: aro amarelo metálico com rebites, vidro com reflexo, pizza girando dentro
+const PORT={jetuva:[805,1366,600],jetlove:[805,1317,680],pepperoni:[815,1366,640],frango_catupiry:[790,1150,560]};
+function porthole(g,n,x,y,r,rot,s=1){const im=I[n],[px,py,pr]=PORT[n];g.save();g.translate(x,y);g.scale(s,s);
+  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(14,22,r+58,0,TAU);g.fill();
+  const rg=g.createLinearGradient(-r,-r,r,r);rg.addColorStop(0,'#FFE98A');rg.addColorStop(.45,Y);rg.addColorStop(1,YD);g.fillStyle=rg;g.beginPath();g.arc(0,0,r+52,0,TAU);g.fill();g.strokeStyle=BK;g.lineWidth=8;g.stroke();
+  g.fillStyle='#2A2306';g.beginPath();g.arc(0,0,r+10,0,TAU);g.fill();for(let i=0;i<12;i++){const a=i/12*TAU+rot*.0;g.fillStyle='#8A6A00';g.beginPath();g.arc(Math.cos(a)*(r+31),Math.sin(a)*(r+31),9,0,TAU);g.fill();g.fillStyle='#FFF2B0';g.beginPath();g.arc(Math.cos(a)*(r+31)-2,Math.sin(a)*(r+31)-2,4,0,TAU);g.fill();}
+  g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();g.rotate(rot);const sc=r/pr*1.02;g.drawImage(im,-px*sc,-py*sc,im.width*sc,im.height*sc);g.restore();
+  g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();const gl=g.createLinearGradient(-r,-r,r*.2,r*.2);gl.addColorStop(0,'rgba(255,255,255,.35)');gl.addColorStop(.35,'rgba(255,255,255,.05)');gl.addColorStop(.36,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(-r,-r,2*r,2*r);
+  const ish=g.createRadialGradient(0,0,r*.75,0,0,r);ish.addColorStop(0,'rgba(0,0,0,0)');ish.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=ish;g.fillRect(-r,-r,2*r,2*r);g.restore();g.restore();}
+function vig(g,a=.55){const r=g.createRadialGradient(W/2,H*.46,420,W/2,H*.46,1300);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=r;g.fillRect(0,0,W,H);}
+function shade(g,y0,y1,a){const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=gr;g.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0));}
+function imgPop(g,im,x,y,w,k,o={}){if(k<=0||!im.width)return;const h=w*im.height/im.width,e=o.pop===false?1:eob(k);g.save();g.translate(x,y);g.rotate((o.rot||0)+(1-eo(k))*(o.spin||0));g.scale(e,e);g.globalAlpha=cl(k*3);g.drawImage(im,-w/2,-h/2,w,h);g.restore();}
+// raios de HQ girando (fundo amarelo)
+function burst(g,t,cx,cy,a=1){g.save();g.translate(cx,cy);g.rotate(t*.3);g.fillStyle=`rgba(255,255,255,${.28*a})`;for(let i=0;i<16;i++){g.rotate(TAU/16);g.beginPath();g.moveTo(0,0);g.lineTo(-110,-1500);g.lineTo(110,-1500);g.fill();}g.restore();}
+
+// ---------- cenas ----------
+const S=[];const sc=(t0,fn,tr)=>S.push({t0,fn,tr});
+// 1 · GANCHO — o feixe de abdução puxa uma fatia com queijo esticando
+sc(0,(g,t)=>{space(g,t);warp(g,t,1-p(t,0,.45));const kb=p(t,.25,.75),bw=lerp(0,1,eo(kb));
+  if(bw>0){g.save();g.beginPath();const w0=200*bw,w1=1100*bw;g.moveTo(W/2-w0/2,-20);g.lineTo(W/2+w0/2,-20);g.lineTo(W/2+w1/2,H);g.lineTo(W/2-w1/2,H);g.closePath();g.clip();
+    cover(g,I.napolitana,t,1.35,1.12,.5,.5,3,lerp(220,-120,eio(p(t,.3,3))));g.fillStyle='rgba(255,209,25,.10)';g.fillRect(0,0,W,H);g.restore();beam(g,t,W/2,200*bw,1100*bw,-20,H,bw);}
+  shade(g,330,0,.7);shade(g,1300,1800,.8);
+  stkL(g,'ESSA PIZZA',W/2,370,120,p(t,.6,1.1));stkL(g,'NÃO É DESTE',W/2,1360,110,p(t,1.1,1.6),{fill:WH});stkL(g,'PLANETA.',W/2,1530,150,p(t,1.5,2.0));vig(g,.45);},'beam');
+// 2 · RECHEIO — queijo esticando em tela cheia, palavras na batida
+sc(3.0,(g,t)=>{g.fillStyle=BK;g.fillRect(0,0,W,H);cover(g,I.toscana,t-3,1.32,1.12,.5,.35,2.2,lerp(60,-60,eio(p(t,3,5))));shade(g,900,1700,.75);vig(g,.5);
+  stk(g,'MUITO',W/2,1180,170,p(t,3.1,3.35),{rot:-.05});stk(g,'RECHEIO.',W/2,1350,190,p(t,3.5,3.75),{rot:.03});
+  sticker(g,'ingredientes de alta qualidade',W/2,1500,44,p(t,4.0,4.3),{rot:-.03});},'iris');
+// 3 · MARCA — fundo amarelo meio-tom, raios, logo cai com mola
+sc(5.0,(g,t)=>{g.drawImage(HT,0,0);burst(g,t,W/2,820);const k=p(t,5.05,5.5),y=lerp(-400,820,eo5(k)),sq=t>5.5?1+.12*Math.exp(-(t-5.5)*8)*Math.cos((t-5.5)*30):1;
+  if(k>0){const lw=760,lh=lw*I.logo.height/I.logo.width;g.save();g.translate(W/2,y+lh/2);g.scale(2-sq,sq);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(0,40,lw*.45,40,0,0,TAU);g.fill();g.drawImage(I.logo,-lw/2,-lh,lw,lh);g.restore();}
+  sticker(g,'#JETÉJET',W/2-170,1280,64,p(t,5.6,5.85),{rot:-.08,bg:BK,fg:Y});sticker(g,'DESDE 1992',W/2+200,1400,54,p(t,5.85,6.1),{rot:.06,bg:WH});
+  stk(g,'A PIZZA QUE VIRALIZOU',W/2,1620,74,p(t,6.1,6.4),{fill:WH,mw:960});},'warp');
+// 4 · AS MAIS FAMOSAS — escotilhas da nave, pizza girando como planeta; a câmera atravessa a escotilha
+const FAM=[['jetuva','JET UVA','A LENDÁRIA'],['jetlove','JET LOVE','TODO MUNDO PEDE'],['pepperoni','PEPPERONI','TODO MUNDO PEDE'],['frango_catupiry','FRANGO','COM CATUPIRY']];
+const F0=7,FD=1.5;
+sc(F0,(g,t)=>{const i=Math.min(FAM.length-1,Math.floor((t-F0)/FD)),t0=F0+i*FD,[n,nm,tg]=FAM[i],k=t-t0;space(g,t);
+  const kin=p(t,t0,t0+.4),kout=i<FAM.length-1?p(t,t0+FD-.3,t0+FD):0;warp(g,t,(1-kin)*.9+kout);
+  const s=lerp(.05,1,eo5(kin))*lerp(1,6,ei(kout)),rot=t*.6+(1-eo5(kin))*-3;porthole(g,n,W/2,1000,400,rot,s);
+  if(kout<.3){stk(g,'AS MAIS FAMOSAS',W/2,330,64,p(t,F0,F0+.3),{fill:WH,pop:i==0});stkL(g,nm,W/2,500,150,p(t,t0+.12,t0+.5));
+    sticker(g,tg,W/2,1540,50,p(t,t0+.35,t0+.6),{rot:i%2?.05:-.05});
+    if(i==0){g.save();g.translate(W/2+330,720);g.rotate(t*1.5);g.fillStyle=Y;g.beginPath();for(let j=0;j<20;j++){const a=j/20*TAU,r=j%2?70:100;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();g.strokeStyle=BK;g.lineWidth=6;g.stroke();g.restore();T2(g,'★',W/2+330,742,64);}}
+  for(let j=0;j<FAM.length;j++){g.fillStyle=j==i?Y:'rgba(255,255,255,.3)';g.beginPath();g.arc(W/2-75+j*50,1660,j==i?12:8,0,TAU);g.fill();}vig(g,.5);},'flash');
+function T2(g,s,x,y,size){g.save();g.font=`${size}px Pop`;g.textAlign='center';g.fillStyle=BK;g.fillText(s,x,y);g.restore();}
+// 5 · FATIAS — quadros de HQ em tela cheia, troca seca na batida com tremida
+const SL=[['portuguesa','PORTUGUESA',.5],['pistache','PISTACHE',.45],['prestigio','PRESTÍGIO',.45]];
+sc(13,(g,t)=>{const i=Math.min(2,Math.floor((t-13)/1)),t0=13+i,[n,nm,ay]=SL[i],k=t-t0;g.fillStyle=Y;g.fillRect(0,0,W,H);
+  const sh=Math.exp(-k*14)*18,m=38;g.save();g.translate((hash(Math.floor(t*30))-.5)*sh,(hash(Math.floor(t*30)+3)-.5)*sh);g.beginPath();g.rect(m,m+200,W-2*m,H-2*m-420);g.clip();cover(g,I[n],k,1.25,1.1,.5,ay,1);shade(g,1100,1500,.6);g.restore();
+  g.strokeStyle=BK;g.lineWidth=14;g.strokeRect(m,m+200,W-2*m,H-2*m-420);stk(g,'FATIA QUE ESTICA',W/2,180+40,72,p(t,13,13.3),{fill:WH,pop:i==0,mw:980});
+  stk(g,nm,W/2,1400,140,p(t,t0+.08,t0+.35),{rot:i%2?.04:-.04});
+  // linhas de velocidade de HQ no corte
+  const sp=1-p(t,t0,t0+.25);if(sp>0&&i>0){g.save();g.strokeStyle=`rgba(255,255,255,${sp*.8})`;g.lineWidth=6;for(let j=0;j<24;j++){const a=hash(j+i*30)*TAU;g.beginPath();g.moveTo(W/2+Math.cos(a)*400,900+Math.sin(a)*700);g.lineTo(W/2+Math.cos(a)*1400,900+Math.sin(a)*1800);g.stroke();}g.restore();}},'warp');
+// 6 · 14 LOJAS — contador gigante com os nomes das unidades em órbita
+const UN=['CAMPO LIMPO','EMBU DAS ARTES','GRANJA VIANA','FARIA LIMA','TATUAPÉ','MOEMA','ALPHAVILLE','GUARULHOS','BARUERI','JUNDIAÍ','VILA GUILHERME','JD. DRACENA','BONFIGLIOLI','RAPOSO KM 39'];
+sc(16,(g,t)=>{space(g,t);const n=Math.round(lerp(0,14,eo(p(t,16.1,17.0))));
+  // órbita de texto
+  const ko=p(t,16.2,16.8);if(ko>0){g.save();g.translate(W/2,960);g.scale(1,.42);g.rotate(-t*.35);g.font='700 44px Pop';g.fillStyle=WH;g.globalAlpha=ko;const str=UN.join('  •  ')+'  •  ',R=470,tot=g.measureText(str).width,sc=TAU*R/tot;let a=0;
+    for(const ch of str){const cw=g.measureText(ch).width*sc;g.save();g.rotate(a+cw/2/R);g.translate(0,-R);g.scale(sc,sc/.42);g.fillText(ch,-cw/2/sc,0);g.restore();a+=cw/R;}g.restore();}
+  g.save();g.strokeStyle='rgba(255,209,25,.6)';g.lineWidth=4;g.beginPath();g.ellipse(W/2,960,520,220,0,0,TAU*eo(ko));g.stroke();g.restore();
+  stk(g,String(n),W/2,1130,520,p(t,16.05,16.3),{spin:0});stk(g,'LOJAS EM SP',W/2,1420,120,p(t,16.6,16.9),{fill:WH});
+  sticker(g,'📍 Campo Limpo · Av. Carlos Lacerda, 471',W/2,1555,40,p(t,17.4,17.7),{rot:-.02});stk(g,'PERTO DE VOCÊ',W/2,420,100,p(t,17.0,17.3));vig(g,.5);},'beam');
+// 7 · CTA — o mascote desce no feixe, comemora; peça pelo app
+sc(19,(g,t)=>{space(g,t);const kb=p(t,19.0,19.4);beam(g,t,W/2,220,900,-20,1400,eo(kb));
+  const ka=p(t,19.3,19.9),ay=lerp(-300,1040,eo5(ka));if(ka>0){imgPop(g,I.alien,W/2,ay+Math.sin(t*3)*10,860,1,{pop:false});}
+  const lw=380,lh=lw*I.logo.height/I.logo.width;imgPop(g,I.logo,W/2,300,lw,p(t,19.5,19.8));
+  stk(g,'PEÇA AGORA',W/2,580,150,p(t,19.9,20.2));sticker(g,'App · Site · WhatsApp',W/2,700,48,p(t,20.3,20.6),{bg:WH,rot:.03});
+  stk(g,'jetpizzas.com.br',W/2,1470,70,p(t,20.6,20.9),{fill:WH,mw:900});sticker(g,'@jetpizzas',W/2,1570,50,p(t,20.8,21.1),{rot:-.04});
+  vig(g,.45);const fo=p(t,23.5,24);if(fo>0){g.fillStyle=`rgba(0,0,0,${fo})`;g.fillRect(0,0,W,H);}},'beam');
+window.DUR=24;
+
+// ---------- montagem ----------
+const TR={beam:.35,iris:.35,warp:.35,flash:.18};
+const A=cv(),XA=A.getContext('2d'),Bc=cv(),XB=Bc.getContext('2d'),Nc=cv(),XN=Nc.getContext('2d'),Mc=cv(),XM=Mc.getContext('2d');
+function scene(g,t){let i=0;while(i<S.length-1&&t>=S[i+1].t0)i++;const s=S[i];g.reset();s.fn(g,t);const prev=S[i-1],ty=prev&&prev.tr,d=TR[ty]||0,k=t-s.t0;
+  if(i>0&&k<d){XN.reset();XN.drawImage(g.canvas,0,0);XB.reset();prev.fn(XB,t);const e=eio(k/d);g.reset();g.drawImage(Bc,0,0);
+    if(ty=='beam'){// feixe abre do topo e revela a cena nova
+      const w0=lerp(0,W*1.2,e),w1=lerp(0,W*3,e);g.save();g.beginPath();g.moveTo(W/2-w0/2,0);g.lineTo(W/2+w0/2,0);g.lineTo(W/2+w1/2,H);g.lineTo(W/2-w1/2,H);g.closePath();g.clip();g.drawImage(Nc,0,0);g.restore();
+      g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(e*Math.PI)*.6;g.fillStyle=Y;g.fillRect(0,0,W,H);g.restore();}
+    else if(ty=='iris'){// íris de HQ: círculo preto fecha, abre amarelo na nova
+      const r=e<.5?lerp(1300,0,eio(e*2)):lerp(0,1300,eio(e*2-1));g.fillStyle=BK;g.fillRect(0,0,W,H);g.save();g.beginPath();g.arc(W/2,H*.5,r,0,TAU);g.clip();g.drawImage(e<.5?Bc:Nc,0,0);g.restore();g.strokeStyle=Y;g.lineWidth=18;g.beginPath();g.arc(W/2,H*.5,r,0,TAU);g.stroke();}
+    else if(ty=='warp'){const z=lerp(1,3,ei(e));g.save();g.globalAlpha=1-e;g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);g.drawImage(Bc,0,0);g.restore();g.globalAlpha=eo(e);const z2=lerp(.6,1,eo(e));g.save();g.translate(W/2,H/2);g.scale(z2,z2);g.translate(-W/2,-H/2);g.drawImage(Nc,0,0);g.restore();g.globalAlpha=1;warp(g,t,Math.sin(e*Math.PI));}
+    else if(ty=='flash'){g.drawImage(Nc,0,0);g.fillStyle=`rgba(255,255,255,${1-e})`;g.fillRect(0,0,W,H);}}
+  return i;}
+const MB=[[0,.45],[5.05,5.55],[16.95,17.0],[19.3,19.9],[2.95,3.4],[4.95,5.0],[12.95,13.3],[15.95,16.4],[18.95,19.35]];for(let i=0;i<4;i++){MB.push([F0+i*FD-.02,F0+i*FD+.42]);if(i<3)MB.push([F0+i*FD+FD-.32,F0+i*FD+FD]);}
+window.draw=function(t){const mb=MB.some(([a,b])=>t>=a&&t<=b);if(!mb)scene(X,t);
+  else{const n=6,sh=1/60;XM.reset();XM.globalCompositeOperation='lighter';for(let j=0;j<n;j++){scene(XA,t-sh*j/n);XM.globalAlpha=1/n;XM.drawImage(A,0,0);}X.reset();X.drawImage(Mc,0,0);}
+  X.save();X.globalCompositeOperation='overlay';X.globalAlpha=.08;X.drawImage(GR[Math.floor(t*30)%3],0,0,W,H);X.restore();};
+window.ready=true;
+</script>
