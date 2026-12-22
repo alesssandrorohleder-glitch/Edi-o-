@@ -481,3 +481,9 @@ e escolher a que não deforma o produto; usar só o trecho limpo do clipe.
 ### 54 — "Como anular a prensa" (46s) — `54-anular-prensa` — estilo HUD do 34 + legenda
 - Original, inspirado no conceito de um vídeo do @ryanandchetna (não repostar o vídeo dele; pode creditar na legenda). Narração Piper + **legenda palavra a palavra** (`legenda()`, caixa até y 1440).
 - Roteiro: perdeu em 2s pra prensa → ponto fraco → 1 não deixe chegar no centro → 2 curve o punho pra dentro (punho reto × curvado, vale no rúqui e top roll) → 3 saiu na frente: curva o punho e puxa pra trás → resumo → compartilha → segue.
+
+### 55 — CLIENTE (via DJ Vini): telões de LED "XV Lavínia" (15 anos, 9/jan) — `55-cliente-xv-lavinia`
+- Anima artes que o Vini fez no ChatGPT: painel 1774×614 e faixa 1774×260 → saída em 2x (3548×1228 / 3548×520) + versões leves 1920. **Loop perfeito de 15s**, sem áudio. 2 modelos: nome fixo e nome entra/sai.
+- Python + OpenCV (não é HTML): `upscale.py <RealESRGAN_x4plus.pth>` (torch CPU, ~4 min) → `preparar.py <lama_fp32.onnx>` (separa prata por cor + fundo limpo com LaMa; tira a tarja branca do topo da faixa) → `python render.py painel|faixa video` (~5 min; `render.py painel 1.2,3.4` = prints).
+- Movimento: cetim por distorção em ondas + dobras de luz novas, flores com vento (peso 0 na moldura, giro por flor), 2 cometas opostos circulando na moldura (volta de 10s = padrão de 5s), nome escrito por luz e desfeito em brilho. Tudo usa só ciclos inteiros em 15s.
+- São 3 telões e só vieram 2 artes; falta confirmar a resolução/tamanho de cada telão.
