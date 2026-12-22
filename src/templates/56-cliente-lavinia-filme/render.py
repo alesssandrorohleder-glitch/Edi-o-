@@ -36,8 +36,6 @@ def tira():
     for i,(p,w) in enumerate(pos):
         n=32-i; c=p+w/2
         d.text((c,18),f'LAVÍNIA  15 ANOS' if n%2 else 'XV  LAVÍNIA',font=f,fill=255,anchor='mm')
-        d.text((c-70,H-18),f'{n}',font=f,fill=255,anchor='mm'); d.polygon([(c-36,H-27),(c-36,H-9),(c-16,H-18)],fill=255)
-        d.text((c+30,H-18),f'{n}A',font=f,fill=255,anchor='mm')
     t=np.asarray(T,np.float32)/255; t=t*.82+cv2.GaussianBlur(t,(0,0),5)*.5
     s+=t[:,:,None]*np.array((60,165,255),np.float32)
     s+=np.random.default_rng(3).normal(0,1.5,(H,L,1)).astype(np.float32)  # grao preso no filme (anda junto: nao gera pulsacao na compressao)

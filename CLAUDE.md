@@ -491,5 +491,5 @@ e escolher a que não deforma o produto; usar só o trecho limpo do clipe.
 
 ### 56 — CLIENTE (via DJ Vini): filme fotográfico com as 32 fotos do book (telão 4×1 m) — `56-cliente-lavinia-filme`
 - 3840×960, 60fps, loop de 72s (tira de 17280 px andando 4 px/quadro **da esquerda para a direita**; `ORD` = ordem em que as fotos entram). Fotos inteiras, sem corte e sem mudar cor; crédito @ClioLuconi mantido.
-- Filme preto com furos retroiluminados, vazamento de luz vermelho nas bordas, inscrições "XV LAVÍNIA / LAVÍNIA 15 ANOS" + número do quadro (sem marca Kodak). `python render.py video` (~3 min) · `python render.py 0,20.5` = prints.
+- Filme preto com furos retroiluminados, vazamento de luz vermelho nas bordas, inscrições "XV LAVÍNIA / LAVÍNIA 15 ANOS" só em cima (números 1A/2A de baixo removidos a pedido; sem marca Kodak). `python render.py video` (~3 min) · `python render.py 0,20.5` = prints.
 - Grão **preso no filme** (grão que muda por quadro gera pulsação na compressão). Fotos em `midia/` fora do git (menor de idade — nunca subir).
