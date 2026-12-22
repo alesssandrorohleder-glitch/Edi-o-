@@ -1,5 +1,5 @@
 # XV Lavinia - telao de LED, loop perfeito de 15s. Tudo depende de t so por ciclos inteiros em 15s.
-# uso: python render.py painel|faixa video        -> out/<arte>_nome_fixo.mp4 e out/<arte>_nome_entra_sai.mp4
+# uso: python render.py painel|faixa|telao4x1 video        -> out/<arte>_nome_fixo.mp4 e out/<arte>_nome_entra_sai.mp4
 #      python render.py painel|faixa 1.2,3.4      -> prints
 import sys,os,subprocess,numpy as np,cv2
 cv2.setNumThreads(1)
@@ -10,15 +10,20 @@ C={'painel':dict(rect=(20,18,1757,609),ramp=140,amp=15,rot=2.6,rad=190,
       split=[(0,352),(690,352),(735,338),(815,343),(880,362),(1000,370),(1774,370)],nome=(562,80,1195,530),div=(585,520,1188,594),dia=(887,556),und=1.),
    'faixa':dict(rect=(17,21,1759,243),ramp=80,amp=11,rot=3.,rad=120,
       fl=[(137,78),(95,188),(1640,78),(1665,188)],
-      split=[(0,122),(800,122),(845,129),(880,136),(925,147),(945,150),(1000,151),(1774,151)],nome=(730,27,1040,216),div=(738,213,1034,257),dia=(887,235),und=.62)}[A]
+      split=[(0,122),(800,122),(845,129),(880,136),(925,147),(945,150),(1000,151),(1774,151)],nome=(730,27,1040,216),div=(738,213,1034,257),dia=(887,235),und=.62)}
+_s=960/1228; _x4=lambda x:round(x*_s+(0 if x<460 else 960-887*_s if x<1314 else 1920-1774*_s),1)   # painel -> telao 4:1 (ver montar_4x1.py)
+_p=C['painel']; _b=lambda b:(int(_x4(b[0])),int(b[1]*_s),int(_x4(b[2])),int(b[3]*_s))
+C['telao4x1']=dict(rect=_b(_p['rect']),ramp=110,amp=12,rot=2.6,rad=150,fl=[(_x4(a),b*_s) for a,b in _p['fl']],
+      split=[(0,352*_s)]+[(_x4(a),b*_s) for a,b in _p['split'][1:-1]]+[(1920,370*_s)],nome=_b(_p['nome']),div=_b(_p['div']),und=.8)
+C=C[A]
 rd=lambda n,f=-1:cv2.imread(f'midia/{A}_{n}.png',f)
-bg=rd('fundo',1).astype(np.float32); H,W=bg.shape[:2]; U=C['und']
+bg=rd('fundo',1).astype(np.float32); MG=64 if A=='telao4x1' else 0; H,W=bg.shape[0]-2*MG,bg.shape[1]; U=C['und']
 def pre(n):
     a=rd(n).astype(np.float32); al=a[:,:,3:]/255; return np.dstack([a[:,:,:3]*al,al])   # premultiplicado
 FLO=pre('flores'); NOM=pre('nome'); DIV=pre('div')
 # nome x divisor: o rabo do L entra na faixa do divisor; separa pela altura (menos no losango)
 _y,_x=np.mgrid[0:H,0:W]; lim,topo,mei=(532,519,30) if A=='painel' else (222,211,20)
-_d=((_y>=2*lim)|((_y>=2*topo)&(abs(_x-W/2)<2*mei)))[:,:,None]; _t=np.maximum(NOM,DIV); DIV=_t*_d; NOM=_t*(1-_d)
+if A!='telao4x1': _d=((_y>=2*lim)|((_y>=2*topo)&(abs(_x-W/2)<2*mei)))[:,:,None]; _t=np.maximum(NOM,DIV); DIV=_t*_d; NOM=_t*(1-_d)
 if A=='faixa':  # a linha de baixo da moldura fica fixa: completa atras do divisor e sai da camada do divisor
     a,b=2*738-6,2*1034+6; m=(a+b)//2; l0,l1=2*234,2*250
     FLO[l0:l1,a:m]=FLO[l0:l1,a-(m-a):a]; FLO[l0:l1,m:b]=FLO[l0:l1,b:b+(b-m)]
@@ -40,7 +45,7 @@ def cetim(t):
     w=W0*t
     dy=(34*np.sin(TAU*hx/1900-2*w+hy/520)+17*np.sin(TAU*hx/870+3*w+hy/300)+6*np.sin(TAU*hx/390-5*w))*(.75 if U<1 else 1)
     dx=30*np.sin(hy/330+hx/900-2*w)+12*np.sin(hy/170-hx/500+3*w)
-    mx=up((hx+dx).astype(np.float32)); my=up((hy+dy).astype(np.float32))
+    mx=up((hx+dx).astype(np.float32)); my=up((hy+dy+MG).astype(np.float32))
     b=cv2.remap(base,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     s=cv2.remap(spk,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     s*=(.75+.75*np.sin(tw+twk*w))[:,:,None]
@@ -120,7 +125,7 @@ def cometa(im,t):
 gl120=gspr(170)
 luzs=lambda t:up((sum(cauda(SM,h,380) for h in heads(t))*np.exp(-DM/120)).astype(np.float32))
 # --- poeira no ar
-NP=330 if A=='painel' else 210; pz=[]
+NP={'painel':330,'faixa':210,'telao4x1':360}[A]; pz=[]
 for i in range(NP):
     lx=rng.random(); x=rng.random()*W
     if abs(x-CX)<560*U and rng.random()<.6: x=(rng.random()*.34+(.0 if lx<.5 else .66))*W
@@ -129,7 +134,7 @@ def poeira(im,t):
     for x,y,r,o,vx,vy,k,ph,n in pz:
         f=(t/DUR*n+o)%1; a=np.sin(np.pi*f)**1.2*(.5+.5*np.sin(ph+W0*t*k*4))
         add(im,PT[r+1],x+vx*2*(f-.5)+16*np.sin(TAU*f+ph),y+vy*2*(f-.5),a*.95,(255,205,245))
-gt=[(rng.random()*W,rng.random()*H,rng.random()*DUR,int(rng.choice([28,44]))) for _ in range(16 if A=='painel' else 12)]
+gt=[(rng.random()*W,rng.random()*H,rng.random()*DUR,int(rng.choice([28,44]))) for _ in range(12 if A=='faixa' else 16)]
 def pisca(im,t,L,dur=.9):
     for x,y,o,r in L:
         f=((t-o)%DUR)/dur
@@ -144,7 +149,7 @@ aur=cv2.GaussianBlur(TOT[:,:,3],(0,0),38)
 rs=[(np.where(LV[:,:,3].max(0)>.5)[0][[0,-1]]),(np.where(XV[:,:,3].max(0)>.5)[0][[0,-1]])]
 rx=lambda e:(nx-e[0])/(e[1]-e[0])
 noise=cv2.GaussianBlur(rng.random((nh,nw)).astype(np.float32),(0,0),5); noise=(noise-noise.min())/(noise.max()-noise.min()); noise=cl((noise-.5)*1.9+.5)
-yy,xx=np.where(TOT[:,:,3]>.8); pick=rng.choice(len(xx),1500 if A=='painel' else 900,False); EX=[(xx[i],yy[i],rng.integers(2,6),rng.normal(0,1),rng.random(),rng.random()*TAU) for i in pick]
+yy,xx=np.where(TOT[:,:,3]>.8); pick=rng.choice(len(xx),900 if A=='faixa' else 1500,False); EX=[(xx[i],yy[i],rng.integers(2,6),rng.normal(0,1),rng.random(),rng.random()*TAU) for i in pick]
 tips=[(bx0+xx[i],by0+yy[i]) for i in rng.choice(np.where(TOT[yy,xx,1]>225)[0],14)]
 def compor(im,Lr,t,k=1.,varre=()):
     R=im[SL]; a=Lr[:,:,3]

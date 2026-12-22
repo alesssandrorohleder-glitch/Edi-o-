@@ -486,6 +486,7 @@ e escolher a que não deforma o produto; usar só o trecho limpo do clipe.
 - Anima artes que o Vini fez no ChatGPT: painel 1774×614 e faixa 1774×260 → saída em 2x (3548×1228 / 3548×520) + versões leves 1920. **Loop perfeito de 15s**, sem áudio. 2 modelos: nome fixo e nome entra/sai.
 - Python + OpenCV (não é HTML): `upscale.py <RealESRGAN_x4plus.pth>` (torch CPU, ~4 min) → `preparar.py <lama_fp32.onnx>` (separa prata por cor + fundo limpo com LaMa; tira a tarja branca do topo da faixa) → `python render.py painel|faixa video` (~5 min; `render.py painel 1.2,3.4` = prints).
 - Movimento: cetim por distorção em ondas + dobras de luz novas, flores com vento (peso 0 na moldura, giro por flor), 2 cometas opostos circulando na moldura (volta de 10s = padrão de 5s), nome escrito por luz e desfeito em brilho. Tudo usa só ciclos inteiros em 15s.
+- **Versão 4:1** (3840×960, telão 4×1 m): `python montar_4x1.py` (depois do `preparar.py`) abre o painel sem esticar — largura extra só nas linhas retas da moldura e no cetim — e `python render.py telao4x1 video` (~3 min).
 - São 3 telões e só vieram 2 artes; falta confirmar a resolução/tamanho de cada telão.
 
 ### 56 — CLIENTE (via DJ Vini): filme fotográfico com as 32 fotos do book (telão 4×1 m) — `56-cliente-lavinia-filme`
